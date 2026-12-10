@@ -1,6 +1,6 @@
 # 一次删除多个资产（测试版）
 
-![一次删除多个资产，测试版 0.1](BulkDelete/Properties/Thumbnail.png)
+![一次删除多个资产，测试版 0.1](BulkDelete/Properties/Thumbnail.jpg)
 
 《城市：天际线 II》批量拆除模组，版本 **0.1**。这是《批量删除》的子模组测试版，由 AI 制作，代码、界面和封面均由 AI 生成或迭代。[批量删除原项目](https://github.com/lqq061993-create/bulk-delete-city2)
 
