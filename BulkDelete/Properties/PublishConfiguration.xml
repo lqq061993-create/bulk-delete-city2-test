@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Publish>
+  <ModId Value="" />
+  <DisplayName Value="一次删除多个资产（测试版）" />
+  <ShortDescription Value="《批量删除》子模组测试版，由 AI 制作。新增涂抹选取、实时预览和界面切换。原版和测试版请二选一，避免重复订阅。" />
+  <LongDescription>这是《批量删除》的子模组测试版 0.1，由 AI 制作，可单独使用。原版和测试版请二选一，避免重复订阅。
+
+用矩形、多边形、自由笔画或圆形、方形、五角星笔刷选取资产。拖动时可预览选中的对象，按类别和地上、地下图层筛选后分批拆除。工具面板支持经典和游戏风格切换。</LongDescription>
+  <Thumbnail Value="Properties/Thumbnail.png" />
+  <ModVersion Value="0.1" />
+  <GameVersion Value="1.7.0f1" />
+  <Tag Value="Code Mod" />
+  <ChangeLog Value="首个测试版。加入三种涂抹笔刷、半透明渐变选区、绘制时对象预览和界面风格切换。" />
+  <ExternalLink Type="github" Url="https://github.com/lqq061993-create/bulk-delete-city2-test" />
+</Publish>

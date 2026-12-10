@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <UseAppHost>false</UseAppHost>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="SelectionTests*.cs;UndoBridgeTests.cs;UndoBridgeEcs.cs" />
+    <Compile Include="../Interop/*.cs" />
+    <Compile Include="../Demolition/ConfirmationPolicy.cs;../Demolition/PartialUndoGateState.cs" />
+    <Compile Include="../Selection/FilterRules.cs;../Selection/MarqueeShape*.cs;../Selection/DraftSessions.cs;../Selection/MarqueeToolSession.cs;../Selection/MarqueePointerLogic.cs;../Selection/SelectionHistory.cs;../Selection/SoloFilterPolicy.cs" />
+    <Compile Include="../Selection/SelectionRevisions.cs" />
+    <Compile Include="../Selection/Brush*.cs" />
+    <Compile Include="../RoadFacilities/RoadFacilityPolicy.cs" />
+    <Compile Include="../Presentation/AssetOverlayLogic.cs;../Presentation/ShapeOverlayGeometry.cs;../Presentation/ImpactReportLogic.cs;../Presentation/ColorLibrary.cs" />
+    <Compile Include="../Presentation/BrushOverlayGeometry.cs" />
+  </ItemGroup>
+</Project>

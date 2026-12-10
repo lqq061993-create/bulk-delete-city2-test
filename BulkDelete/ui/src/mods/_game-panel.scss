@@ -1,0 +1,149 @@
+$slate: rgba(38, 53, 65, 0.96);
+$bar: #222f3a;
+$inset: #1b2934;
+$hover: #3b5060;
+$selected: #375b6e;
+$edge: rgba(179, 210, 226, 0.28);
+$secondary: #c3d4df;
+$accent: #a1ddf1;
+
+.gameStyle {
+    .marqueePanel {
+        background-color: $slate;
+        border-top-color: $edge;
+        border-radius: 0 0 5rem 5rem;
+        box-shadow: 0 4rem 12rem rgba(9, 18, 25, 0.4);
+    }
+
+    .panelHeader,
+    .panelFooter {
+        background-color: $bar;
+        border-color: $edge;
+    }
+
+    .panelFooter {
+        padding-top: 6rem;
+        padding-bottom: 6rem;
+    }
+
+    .panelBody {
+        padding: 0;
+    }
+
+    .panelSection {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        padding: 5rem 10rem;
+        border-bottom-color: rgba(179, 210, 226, 0.16);
+    }
+
+    .sectionHeaderRow {
+        min-width: 86rem;
+        margin: 0 10rem 0 0;
+    }
+
+    .sectionHeaderAccessory {
+        margin-left: 5rem;
+    }
+
+    .sectionControls {
+        flex: 1 1 238rem;
+    }
+
+    .sectionTitle {
+        color: #eef5f8;
+        font-weight: 600;
+    }
+
+    .modeSwitcherGroup,
+    .interfaceStylePicker {
+        background-color: $inset;
+        border-color: $edge;
+        border-radius: 4rem;
+    }
+
+    .navTabBtn,
+    .modeSwitcherBtn,
+    .brushSizeValue,
+    .compactHint {
+        color: $secondary;
+    }
+
+    .modeSwitcherBtn:hover,
+    .interfaceStyleBtn:hover,
+    .navTabBtn:hover,
+    .modeInfoToggleBtn:hover,
+    .secondaryBtn:hover {
+        background-color: $hover;
+        color: #ffffff;
+    }
+
+    .modeSwitcherBtnActive,
+    .modeSwitcherBtnActive:hover,
+    .interfaceStyleBtnActive,
+    .interfaceStyleBtnActive:hover,
+    .presetBtnActive,
+    .netSubChipActive,
+    .modeInfoToggleBtnActive {
+        background-color: $selected;
+        border-color: rgba(161, 221, 241, 0.68);
+        color: #f5fbff;
+    }
+
+    .navTabBtnActive,
+    .navTabBtnActive:hover {
+        color: $accent;
+        background-color: rgba(64, 106, 126, 0.26);
+        border-bottom-color: $accent;
+    }
+
+    .modeInfoPanel,
+    .netSubPanel,
+    .impactReportCard,
+    &.colorDockedCard {
+        background-color: $inset;
+        background-image: none;
+        border-color: $edge;
+        border-radius: 4rem;
+    }
+
+    .modalCard {
+        background-color: $bar;
+        border-radius: 5rem;
+    }
+
+    .layerBadge,
+    .layerBadgeUnderground {
+        padding: 2rem 5rem;
+        color: $accent;
+        background-color: transparent;
+        border-color: transparent;
+    }
+
+    .confirmBtn,
+    .modalDangerBtn {
+        background-color: #a63843;
+        background-image: none;
+        border-color: #da8691;
+        color: #ffffff;
+    }
+
+    .confirmBtn:hover,
+    .modalDangerBtn:hover {
+        background-color: #af414a;
+        background-image: none;
+        border-color: #ffc3c9;
+    }
+
+    .skipReviewBtn,
+    .skipReviewBtn:hover {
+        background-image: none;
+    }
+
+    .edgeDimTag,
+    .edgeDimTagUnderground {
+        background-color: $inset;
+        box-shadow: none;
+    }
+}

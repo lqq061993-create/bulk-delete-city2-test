@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <UseAppHost>false</UseAppHost>
+    <NoWarn>CS0649;CS8981</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="DeletionRegression*.cs" />
+    <Compile Include="../Core/Compatibility.cs" />
+    <Compile Include="../Demolition/DeletionPlan.cs" />
+    <Compile Include="../Demolition/Cascade*.cs" />
+    <Compile Include="../Demolition/ConfirmationPolicy.cs" />
+    <Compile Include="../Demolition/SafetyPolicies.cs" />
+    <Compile Include="../Demolition/DemolitionScheduler*.cs;../Demolition/PartialUndoGateState.cs" />
+    <Compile Include="../Interop/IUndoInteropClient.cs;../Interop/UndoInteropDtos.cs;../Interop/UndoCaptureSession.cs" />
+    <Compile Include="../Selection/*.cs"
+             Exclude="../Selection/SelectionGeometry.cs;../Selection/SelectionLayer.cs;../Selection/SelectionEntityMetadata.cs" />
+    <Compile Include="../RoadFacilities/RoadFacilityPolicy.cs" />
+  </ItemGroup>
+</Project>

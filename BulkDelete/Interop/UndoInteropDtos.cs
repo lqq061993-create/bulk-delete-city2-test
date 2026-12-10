@@ -1,0 +1,41 @@
+namespace BulkDelete
+{
+    internal struct BridgeStatus
+    {
+        public bool Available;
+        public bool CanRecordBulkDelete;
+        public bool IsUndoBusy;
+        public bool IsUndoPaused;
+        public string UnavailableReason;
+
+        public bool BlocksDemolition => IsUndoBusy || IsUndoPaused;
+    }
+
+    internal struct CoveragePreflightResult
+    {
+        public bool Success;
+        public int SelectionRevision;
+        public int CapturedEstimate;
+        public int UncapturedEstimate;
+        public int[] UncapturedByCategory;
+        public bool NeedsPartialConfirm;
+        public string Reason;
+    }
+
+    internal struct CaptureSessionResult
+    {
+        public bool Success;
+        public string TicketId;
+        public bool IsPartial;
+        public int CapturedCount;
+        public int UncapturedCount;
+        public string ErrorReason;
+    }
+
+    internal struct FinalizeResult
+    {
+        public bool PushedHistory;
+        public int CapturedTotal;
+        public int UncapturedTotal;
+    }
+}

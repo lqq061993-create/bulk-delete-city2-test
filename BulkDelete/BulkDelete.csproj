@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>BulkDelete</AssemblyName>
+    <RootNamespace>BulkDelete</RootNamespace>
+    <Version>0.1</Version>
+    <LangVersion>latest</LangVersion>
+    <NoStdLib>true</NoStdLib>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <OutputPath>dist/</OutputPath>
+    <PathMap>$(MSBuildProjectDirectory)=/BulkDelete</PathMap>
+    <GameInstallDir Condition="'$(GameInstallDir)' == ''">$(CSII_INSTALLATIONPATH)</GameInstallDir>
+    <GameInstallDir Condition="'$(GameInstallDir)' == ''">D:/Steam/steamapps/common/Cities Skylines II</GameInstallDir>
+    <GameManagedDir Condition="'$(GameManagedDir)' == '' and Exists('$(GameInstallDir)/Game.dll')">$(GameInstallDir)</GameManagedDir>
+    <GameManagedDir Condition="'$(GameManagedDir)' == ''">$(GameInstallDir)/Cities2_Data/Managed</GameManagedDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Core/**/*.cs;Demolition/**/*.cs;Interop/**/*.cs;Presentation/**/*.cs;RoadFacilities/**/*.cs;Selection/**/*.cs;Systems/**/*.cs" />
+    <GameAssembly Include="mscorlib;netstandard;System;System.Core;Game;Unity.Entities;Unity.Collections;Unity.Mathematics;Unity.Burst;UnityEngine.CoreModule;UnityEngine.AudioModule;UnityEngine.InputLegacyModule;Unity.InputSystem;Colossal.Core;Colossal.Localization;Colossal.Logging;Colossal.Mathematics;Colossal.Collections;Colossal.AssetPipeline;Colossal.IO.AssetDatabase;Colossal.UI;Colossal.UI.Binding;Newtonsoft.Json" />
+    <Reference Include="@(GameAssembly->'$(GameManagedDir)/%(Identity).dll')">
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="CheckGameAssemblies" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(GameManagedDir)/%(GameAssembly.Identity).dll')"
+           Text="Required game assembly %(GameAssembly.Identity).dll is missing under '$(GameManagedDir)'. Set GameInstallDir to the game installation or Managed directory." />
+  </Target>
+</Project>
