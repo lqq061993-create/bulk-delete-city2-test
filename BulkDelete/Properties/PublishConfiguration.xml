@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Publish>
-  <ModId Value="" />
+  <ModId Value="171548" />
   <DisplayName Value="一次删除多个资产（测试版）" />
   <ShortDescription Value="《批量删除》子模组测试版，由 AI 制作。新增涂抹选取、实时预览和界面切换。原版和测试版请二选一，避免重复订阅。" />
   <LongDescription>这是《批量删除》的子模组测试版 0.1，由 AI 制作，可单独使用。原版和测试版请二选一，避免重复订阅。

@@ -6,6 +6,8 @@
 
 **原版和测试版请二选一，避免重复订阅。** 测试版可单独使用。已有本地安装的玩家，请在本地版和订阅版之间选用一个。
 
+[Paradox Mods 订阅](https://mods.paradoxplaza.com/mods/171548/Windows) · [GitHub 0.1 安装包](https://github.com/lqq061993-create/bulk-delete-city2-test/releases/tag/v0.1)
+
 ## 功能
 
 - **四种选取方式。** 支持矩形、多边形、自由笔画和涂抹。涂抹可用圆形、方形或五角星笔刷，可调整大小、单击点涂或叠加多笔。
