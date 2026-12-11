@@ -14,7 +14,7 @@ GitHub 仓库 [https://github.com/lqq061993-create/bulk-delete-city2-test](https
 - **界面切换**。可在经典界面和游戏风格界面之间切换，模组会记住所选样式。</LongDescription>
   <Thumbnail Value="Properties/Thumbnail.jpg" />
   <ModVersion Value="0.1" />
-  <GameVersion Value="1.7.0f1" />
+  <GameVersion Value="1.7.*" />
   <Tag Value="Code Mod" />
   <ChangeLog Value="首个测试版。加入三种涂抹笔刷、半透明渐变选区、绘制时对象预览和界面风格切换。" />
   <ExternalLink Type="github" Url="https://github.com/lqq061993-create/bulk-delete-city2-test" />
