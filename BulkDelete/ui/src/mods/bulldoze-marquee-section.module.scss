@@ -2452,10 +2452,10 @@ $btn-lg: 34rem;
 
 .whiteGlass {
     .marqueePanel, .modalCard, &.colorDockedCard { @include frost.pane; }
-    .modalCard, &.colorDockedCard { background-color: rgba(248,251,255,.97); }
-    .colorEditorHexCode { background-color: #e4edf6; }
+    .modalCard, &.colorDockedCard { background-color: rgba(206, 220, 230, .84); }
+    .colorEditorHexCode { background-color: frost.$paper; }
     .panelHeader, .panelFooter {
-        @include frost.plain; background-color: rgba(255,255,255,.38);
+        @include frost.ledge;
         border-color: frost.$hairline;
     }
     .panelSection { border-color: frost.$hairline; }
@@ -2464,10 +2464,14 @@ $btn-lg: 34rem;
     .filterTile {
         @include frost.neutral;
         min-height: 31rem; padding: 4rem 2rem;
-        &:hover { border-color: frost.$blue; background-color: #f5fbff; color: frost.$blue; }
+        &:hover { border-color: frost.$blue; background-color: rgba(233, 248, 255, .54); color: #06395d; }
     }
     .filterName { margin-top: 0; font-size: 11rem; }
-    .filterTileOn { @include frost.selected; border-color: rgba(30, 115, 212, .30); }
+    .filterTileOn {
+        @include frost.selected;
+        border-color: rgba(16, 87, 141, .66);
+    }
+    .filterTileOn .filterName { font-weight: 600; }
     .filterActions .filterTile { min-height: 22rem; padding: 2rem 6rem; }
     .zoneColorBar { left: 24%; right: 24%; height: 2rem; bottom: 2rem; }
     .countBadge {
@@ -2488,7 +2492,7 @@ $btn-lg: 34rem;
         color: frost.$slate;
         &:hover { color: frost.$blue; background-color: frost.$wash; }
     }
-    .navTabBtnActive { background-color: transparent; color: frost.$blue; border-bottom-color: frost.$blue; }
+    .navTabBtnActive { background-color: transparent; color: #073a5d; border-bottom-color: frost.$blue; }
     .modeSwitcherBtnActive, .interfaceStyleBtnActive, .colorCloseBtn { @include frost.primary; }
     .secondaryBtn, .presetBtn, .netSubChip, .netSubToggleBtn, .pickSimilarBtn, .modeInfoToggleBtn,
     .modalCancelBtn, .keepBuildingsBtn, .colorGroupTab, .colorItemChip, .colorPresetBtn,
@@ -2515,7 +2519,7 @@ $btn-lg: 34rem;
     .interruptedSummaryText, .interruptedUnits { color: #854216; }
     .confirmBtn, .modalDangerBtn, .continueDeleteBtn {
         @include frost.plain;
-        background-color: #c6314b; border-color: #c6314b; color: #fff;
+        background-color: rgba(178, 38, 61, .92); border-color: rgba(151, 27, 51, .62); color: #fff;
         &:hover { background-color: #ad233c; border-color: #ad233c; }
     }
     .skipReviewBtn { @include frost.warning; &:hover { background-color: #ffe1a3; } }
