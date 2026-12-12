@@ -25,6 +25,12 @@ namespace BulkDelete
 {
     public sealed partial class BulkDeleteToolSystem
     {
+        private string m_CoverageOperation;
+        private (int Revision, bool Available, bool CanRecord, bool Underground) m_CoverageKey;
+        private bool m_PreviewHadHost;
+        internal string CoverageEstimate { get; private set; } = string.Empty;
+        internal string DeletionResult => m_Demolition?.LastResult ?? string.Empty;
+
         private bool m_QueuedSkipRevalidation;
 
         private bool m_QueuedAllowsPartialUndo;
@@ -105,7 +111,7 @@ namespace BulkDelete
             m_QueuedSkipRevalidation = forceSkipRevalidation;
             m_QueuedAllowsPartialUndo = allowPartialUndo;
             m_PreparationInputs = CurrentPreparationInputs();
-            m_Demolition.BeginPreparation(reviewed, candidate, m_QueuedRevision, autoApproved);
+            m_Demolition.BeginPreparation(reviewed, candidate, m_QueuedRevision, autoApproved, m_CoverageOperation);
             SelectionNotice = "deletion_preparing";
         }
 
@@ -313,14 +319,14 @@ namespace BulkDelete
             string outcome = "failed";
             try
             {
-                string operation = preparation?.OperationId ?? Guid.NewGuid().ToString("N");
+                string operation = preparation?.OperationId ?? m_CoverageOperation ?? Guid.NewGuid().ToString("N");
                 bool underground = selectionUnderground ?? m_Underground;
                 DemolitionScheduler.BatchTargets targets = preparation != null && DemolitionScheduler.RequiresBatches(result)
                     ? m_Demolition.PrepareBatchTargets(result, reviewingInterrupted, preparation)
                     : null;
                 long captureStarted = preparation != null ? Stopwatch.GetTimestamp() : 0;
                 var capture = m_Demolition.PrepareCapture(operation, m_Revisions.Pending, result, underground,
-                    m_PartialUndoGate, allowPartialUndo, reviewingInterrupted);
+                    m_PartialUndoGate, allowPartialUndo, reviewingInterrupted, m_PreviewHadHost);
                 if (preparation != null) preparation.UndoMs = DemolitionScheduler.ElapsedMilliseconds(captureStarted);
                 if (!capture.CanDelete)
                 {
@@ -328,6 +334,7 @@ namespace BulkDelete
                     if (capture.Reason != "undo_busy")
                     {
                         SetPending(result, retainIfEmpty: true, interruptedReview: reviewingInterrupted);
+                        m_CoverageOperation = operation;
                         m_PartialUndoGate.Arm(m_Revisions.Pending, skipRevalidation,
                             capture.CapturedCount, capture.UncapturedCount, capture.Reason);
                     }

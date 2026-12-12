@@ -95,6 +95,8 @@ namespace BulkDelete
                     if (IsLiveDeletionTarget(m_LastBatchSubmitted[i])) unconfirmed++;
                 }
                 if (unconfirmed > 0) m_TaskRecord.Unconfirmed += unconfirmed;
+                m_TaskRecord.Observed += m_LastBatchSubmitted.Count - unconfirmed;
+                m_PendingAuditLog.Outstanding.AddRange(m_LastBatchSubmitted);
 
                 LogBatchRecord(reason, m_TaskRecord);
             }
@@ -123,9 +125,11 @@ namespace BulkDelete
             {
                 if (m_TaskRecord != null)
                 {
-                    m_PendingAuditLog.Extra = DescribeRecord(m_TaskRecord);
+                    m_PendingAuditLog.Extra = DescribeWork(m_TaskRecord);
                 }
-                m_PendingAuditLog.State = state;
+                m_PendingAuditLog.Pending = (m_InterruptedDeletion?.Items.Count ?? 0) + (m_InterruptedDeletion?.Nodes.Count ?? 0);
+                m_PendingAuditLog.Review = m_InterruptedDeletion?.RequiresReview == true ? m_PendingAuditLog.Pending : 0;
+                SettleAudit(state);
                 m_PendingAuditLog.FramesRemaining = 2;
             }
         }
@@ -146,6 +150,7 @@ namespace BulkDelete
 
             try
             {
+                UpdateResult(pending);
                 int entitiesAfter = EntityManager.UniversalQuery.CalculateEntityCount();
                 LogDeletionStatus(
                     pending.Selected,
@@ -154,7 +159,11 @@ namespace BulkDelete
                     pending.EntitiesBefore,
                     entitiesAfter,
                     pending.State,
-                    "Operation: " + pending.OperationId + (string.IsNullOrEmpty(pending.Extra) ? string.Empty : ", " + pending.Extra));
+                    $"Operation: {pending.OperationId}, Game: {GameBuild}, Observed: {pending.Observed}, " +
+                    $"Unconfirmed: {pending.Submitted - pending.Observed}, Pending: {pending.Pending}, Review: {pending.Review}, " +
+                    $"Expected: {pending.Expected}, Uncovered: {pending.Uncovered}, Recorded: {pending.Saved}, " +
+                    $"RecordedBatches: {pending.RecordedBatches}/{pending.Batches}, History: {pending.History}, " +
+                    $"Stage: {pending.FailureStage}" + (string.IsNullOrEmpty(pending.Extra) ? string.Empty : ", " + pending.Extra));
             }
             catch
             {
@@ -168,9 +177,12 @@ namespace BulkDelete
             // gone. A pause is not a cancellation, so the two must never be reported as one number.
             return $"TaskPending: {record.Pending}, TaskUnconfirmed: {record.Unconfirmed}, TaskSubmitted: {record.Submitted}, " +
                    $"TaskObserved: {record.Observed}, TaskKept: {record.Kept}, TaskReview: {record.Review}, " +
-                   $"Batches: {record.Batches}, EmptyWindows: {record.EmptyWindows}, PlanningPasses: {record.PlanningPasses}, " +
-                   $"OversizedUnits: {record.OversizedUnits}, LargestUnit: {record.LargestUnit}";
+                   DescribeWork(record);
         }
+
+        private static string DescribeWork(BatchTaskRecord record) =>
+            $"Batches: {record.Batches}, EmptyWindows: {record.EmptyWindows}, PlanningPasses: {record.PlanningPasses}, " +
+            $"OversizedUnits: {record.OversizedUnits}, LargestUnit: {record.LargestUnit}";
 
         private void LogBatchRecord(string state, BatchTaskRecord record)
         {

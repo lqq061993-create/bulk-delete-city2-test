@@ -18,7 +18,7 @@ namespace BulkDelete
             internal readonly SelectionResult Reviewed;
             internal readonly int Revision;
             internal readonly bool AutoApproved;
-            internal readonly string OperationId = Guid.NewGuid().ToString("N");
+            internal readonly string OperationId;
             internal readonly CascadePlanner.UnitPreparation Units;
 
             internal int Slices;
@@ -30,8 +30,9 @@ namespace BulkDelete
             internal double UndoMs;
             internal double FirstBatchMs;
 
-            internal BatchPreparation(SelectionResult reviewed, SelectionResult candidate, int revision, bool autoApproved)
+            internal BatchPreparation(SelectionResult reviewed, SelectionResult candidate, int revision, bool autoApproved, string operation = null)
             {
+                OperationId = operation ?? Guid.NewGuid().ToString("N");
                 Reviewed = reviewed;
                 Revision = revision;
                 AutoApproved = autoApproved;
@@ -65,9 +66,9 @@ namespace BulkDelete
         internal static double ElapsedMilliseconds(long started) =>
             (Stopwatch.GetTimestamp() - started) * 1000d / Stopwatch.Frequency;
 
-        internal void BeginPreparation(SelectionResult reviewed, SelectionResult candidate, int revision, bool autoApproved = false)
+        internal void BeginPreparation(SelectionResult reviewed, SelectionResult candidate, int revision, bool autoApproved = false, string operation = null)
         {
-            m_Preparation = new BatchPreparation(reviewed, candidate, revision, autoApproved);
+            m_Preparation = new BatchPreparation(reviewed, candidate, revision, autoApproved, operation);
         }
 
         internal BatchPreparation AdvancePreparation(SelectionResult current, int revision, string cancellationReason = null)

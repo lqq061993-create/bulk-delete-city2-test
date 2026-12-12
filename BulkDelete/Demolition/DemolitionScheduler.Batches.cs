@@ -30,6 +30,10 @@ namespace BulkDelete
                 }
 
                 m_TaskRecord.Observed += gone;
+                m_PendingAuditLog.Observed += gone;
+                if (gone < m_LastBatchSubmitted.Count)
+                    foreach (Entity e in m_LastBatchSubmitted)
+                        if (IsLiveDeletionTarget(e)) m_PendingAuditLog.Outstanding.Add(e);
                 int unconfirmed = m_LastBatchSubmitted.Count - gone;
                 m_TaskRecord.Kept += unconfirmed;
                 m_TaskRecord.Unconfirmed += unconfirmed;
@@ -268,6 +272,7 @@ namespace BulkDelete
             m_SubmittedEntities.UnionWith(plan.Submitted);
             m_Capture.Record(World, plan.Submitted);
 
+            m_PendingAuditLog.Batches++;
             m_PendingAuditLog.Submitted += plan.Submitted.Count;
             return null;
         }

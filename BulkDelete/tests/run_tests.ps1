@@ -15,6 +15,9 @@ foreach ($name in 'BulkDelete.Tests', 'BulkDelete.Regression') {
     if ($LASTEXITCODE -ne 0) { throw "$name failed." }
 }
 
+Write-Host '=== Local operation report ==='
+& (Join-Path $PSScriptRoot 'verify_report.ps1')
+
 Write-Host '=== Legacy settings migration ==='
 & (Join-Path $PSScriptRoot 'verify_legacy_migration.ps1')
 

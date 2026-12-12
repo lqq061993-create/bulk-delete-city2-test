@@ -400,6 +400,23 @@ namespace BulkDelete
                 return inputDeps;
             }
 
+            if (HasPending && !PartialUndoRequired && !IsPointerBusy && !SelectionProtected &&
+                m_PendingResult.FacilityTargets == null && m_PendingResult.Plan != null &&
+                m_PendingResult.Plan.Submitted.Count > 0)
+            {
+                var status = s_UndoBridge.QueryStatus(World);
+                var key = (m_Revisions.Pending, status.Available, status.CanRecordBulkDelete, m_Underground);
+                if (m_CoverageOperation == null || key != m_CoverageKey)
+                {
+                    inputDeps.Complete();
+                    m_CoverageKey = key;
+                    m_CoverageOperation ??= Guid.NewGuid().ToString("N");
+                    var preview = m_Demolition.PreviewCoverage(m_CoverageOperation, m_Revisions.Pending, m_PendingResult, m_Underground);
+                    m_PreviewHadHost |= preview.HadHost;
+                    CoverageEstimate = preview.Text;
+                }
+            }
+
             if (Mod.Settings != null && !m_Session.IsBusy && Mod.Settings.GetSelectionMode() != m_Session.Mode)
             {
                 m_Session.SetMode(Mod.Settings.GetSelectionMode());

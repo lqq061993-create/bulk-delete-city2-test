@@ -110,6 +110,7 @@ internal static partial class DeletionRegression
         internal HashSet<Entity> Captured;
         internal int CaptureCount;
         internal int RecordCount;
+        internal int Accepted;
         internal string Fault;
         internal bool Offline;
 
@@ -135,11 +136,13 @@ internal static partial class DeletionRegression
             Check(ticket == "staged" && batchSequenceId == RecordCount + 1 && m_Barrier.Writes.Count == 1,
                 "The first command is recorded against its capture ticket");
             RecordCount++;
-            return Fault != "record" || RecordCount != 2;
+            if (Fault == "record" && RecordCount == 2) return false;
+            Accepted += submitted.Count;
+            return true;
         }
 
         public FinalizeResult FinalizeCapture(World world, string ticket, int unsubmitted, string reason) =>
-            new FinalizeResult { Completed = true, PushedHistory = Fault != "finish" && Fault != "single", CapturedTotal = Captured.Count };
+            new FinalizeResult { Completed = true, PushedHistory = Fault != "finish" && Fault != "single", CapturedTotal = Accepted };
 
         public void NotifyWorldOrLifecycleReset(World world, string ticket, string reason) =>
             throw new InvalidOperationException("The test capture should finalize normally");

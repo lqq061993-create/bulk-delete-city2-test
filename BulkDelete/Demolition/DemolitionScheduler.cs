@@ -94,6 +94,17 @@ namespace BulkDelete
             public int Affected;
             public int Submitted;
             public int EntitiesBefore;
+            public int Batches;
+            public int Observed;
+            public int Pending;
+            public int Review;
+            public int Expected;
+            public int Uncovered;
+            public int Saved;
+            public int RecordedBatches;
+            public string History;
+            public string FailureStage;
+            public readonly List<Entity> Outstanding = new List<Entity>();
             public string State = "complete";
             public int FramesRemaining = 2;
             public string Extra = string.Empty;
@@ -175,6 +186,9 @@ namespace BulkDelete
         private readonly ToolOutputBarrier m_DeletionBarrier;
         private readonly Func<CompatibilityTier> m_GetDeletionTier;
         private readonly UndoCaptureSession m_Capture;
+        private readonly IUndoInteropClient m_Client;
+        private int m_Expected, m_Uncovered;
+        public string LastResult { get; private set; } = string.Empty;
         private readonly HashSet<Entity> m_SubmittedEntities = new HashSet<Entity>();
         private string m_Notice;
 
@@ -188,13 +202,15 @@ namespace BulkDelete
             World = world;
             m_DeletionBarrier = deletionBarrier;
             m_GetDeletionTier = getDeletionTier;
+            m_Client = undoClient;
             m_Capture = new UndoCaptureSession(undoClient);
         }
 
         public (bool CanDelete, int CapturedCount, int UncapturedCount, string Reason) PrepareCapture(
             string operation, int revision, SelectionResult result, bool underground,
-            PartialUndoGateState gate, bool allowPartial, bool resume)
+            PartialUndoGateState gate, bool allowPartial, bool resume, bool previewHadHost = false)
         {
+            FlushPendingAuditLog();
             IReadOnlyCollection<Entity> submitted = result.Plan.Submitted;
             IReadOnlyCollection<Entity> affected = result.Plan.Affected;
             if (resume && m_SubmittedEntities.Count > 0)
@@ -202,8 +218,17 @@ namespace BulkDelete
                 submitted = result.Plan.Submitted.Where(entity => !m_SubmittedEntities.Contains(entity)).ToArray();
                 affected = result.Plan.Affected.Where(entity => !m_SubmittedEntities.Contains(entity)).ToArray();
             }
-            return m_Capture.Prepare(World, EntityManager, operation, revision,
-                result.Entities, submitted, affected, underground, gate, allowPartial, resume);
+            var capture = m_Capture.Prepare(World, EntityManager, operation, revision,
+                result.Entities, submitted, affected, underground, gate, allowPartial, resume, previewHadHost);
+            m_Expected = capture.CapturedCount;
+            m_Uncovered = capture.UncapturedCount;
+            if (!capture.CanDelete)
+            {
+                string reason = m_Capture.FailureStage == "none" ? capture.Reason : m_Capture.FailureStage;
+                StatusLogger.AppendStatusLine($"[State: before-confirm, Operation: {operation}, Game: {GameBuild}, " +
+                    $"Batches: 0, Expected: {m_Expected}, Uncovered: {m_Uncovered}, Recorded: 0, Reason: {reason}]");
+            }
+            return capture;
         }
 
         public (bool Started, string Notice) Start(SelectionResult result, bool skipRevalidation, bool underground,
@@ -211,9 +236,13 @@ namespace BulkDelete
         {
             FlushPendingAuditLog();
             if (!resume) m_SubmittedEntities.Clear();
+            LastResult = string.Empty;
+            long started = System.Diagnostics.Stopwatch.GetTimestamp();
             m_PendingAuditLog = new DeletionAuditLog
             {
                 OperationId = operation,
+                Expected = m_Expected,
+                Uncovered = m_Uncovered,
                 Selected = result.Count,
                 Affected = result.Plan.Affected.Count,
                 EntitiesBefore = EntityManager.UniversalQuery.CalculateEntityCount(),
@@ -224,12 +253,17 @@ namespace BulkDelete
                 string blockReason = SubmitDeletionPlan(result.Plan);
                 if (blockReason != null)
                 {
+                    StatusLogger.AppendStatusLine($"[State: before-write, Operation: {operation}, Game: {GameBuild}, " +
+                        $"Batches: 0, Expected: {m_Expected}, Uncovered: {m_Uncovered}, Recorded: 0, Reason: {blockReason}, Stage: {m_Capture.FailureStage}]");
                     m_Capture.Reset(World, "blocked");
                     m_PendingAuditLog = null;
                     return (false, blockReason);
                 }
                 m_InterruptedDeletion = null;
+                LogTiming(operation, result.Count, started);
+                m_PendingAuditLog.Outstanding.AddRange(result.Plan.Submitted);
                 bool recorded = m_Capture.Finish(World, "complete");
+                SettleAudit(recorded ? "complete" : "record_failed");
                 return (true, recorded ? string.Empty : UndoCaptureSession.FailureNotice);
             }
 
@@ -256,6 +290,7 @@ namespace BulkDelete
             m_Notice = "deleting|" + RemainingText();
             // PrepareCapture and the first command submission share one ToolUpdate.
             SubmitReadyBatches(BatchAdvance.Advance);
+            LogTiming(operation, result.Count, started);
             return (true, m_Notice);
         }
 
@@ -299,6 +334,8 @@ namespace BulkDelete
         {
             CancelPreparation(reason);
             m_Capture.Reset(World, reason);
+            LastResult = string.Empty;
+            m_Expected = m_Uncovered = 0;
             m_BatchedDeletion = null;
             m_DeletionItems = null;
             m_DeferredDeletionNodes = null;

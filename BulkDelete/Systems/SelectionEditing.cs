@@ -230,6 +230,9 @@ namespace BulkDelete
         {
             m_InterruptedReview = null;
             m_PartialUndoGate.Clear();
+            m_CoverageOperation = null;
+            m_PreviewHadHost = false;
+            CoverageEstimate = string.Empty;
             m_PendingResult = result;
             m_Revisions.ChangeSelection();
             m_CachedImpactReport = string.Empty;

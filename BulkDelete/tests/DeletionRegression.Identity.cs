@@ -16,6 +16,8 @@ internal static partial class DeletionRegression
         foreach (var n in new[] { 8, 9, 128, 129 }) Cap(n);
         foreach (var fault in new[] { "disconnect", "record", "finish", "single" })
             CaptureFault(fault);
+        CoverageBeforeConfirmation();
+        VerifySmallAudit();
         PrefabReview();
         PrefabReview(true);
         PrefabBatch(false);
@@ -45,6 +47,36 @@ internal static partial class DeletionRegression
             throw new Exception("Unexpected independent road fixture");
         return (em, barrier, sched, plan);
     }
+    private static void CoverageBeforeConfirmation()
+    {
+        var (em, barrier, _, plan) = MakeCase(17);
+        var client = new PreparationUndoClient(barrier);
+        var sched = new DemolitionScheduler(new World(em), barrier, client, () => CompatibilityTier.Verified);
+        var preview = sched.PreviewCoverage("offline", 2, plan, false);
+        Check(preview.HadHost && preview.Text == "17|0|full" && client.CaptureCount == 0 && barrier.Writes.Count == 0,
+            "Preview must not reserve a ticket or submit commands");
+        client.Offline = true;
+        var capture = sched.PrepareCapture("offline", 2, plan, false, new PartialUndoGateState(), false, false, preview.HadHost);
+        Check(!capture.CanDelete && capture.Reason == "capture_failed" && barrier.Writes.Count == 0,
+            "Service lost after preview requires consent even on a fresh selection");
+        Check(StatusLogger.Lines.Last().Contains("offline_before_confirm") && StatusLogger.Lines.Last().Contains("Operation: offline"),
+            "A pre-confirm disconnect is distinguishable in the local summary");
+    }
+
+    private static void VerifySmallAudit()
+    {
+        var (em, barrier, sched, plan) = MakeCase(1);
+        Check(sched.PreviewCoverage("small", 1, plan, false).Text == "0|1|offline", "Standalone preview shows no history");
+        sched.Start(plan, false, false, false, "small");
+        Check(sched.LastResult == "1|0|0|0|none|0|none|small", "A submitted command is not proof of deletion");
+        barrier.Playback(em);
+        sched.AdvanceAudit(default);
+        sched.AdvanceAudit(default);
+        Check(sched.LastResult == "1|1|0|0|none|0|none|small", "A single write is checked after playback");
+        sched.ResetForWorldChange("test");
+        Check(sched.LastResult == "", "No stale counts survive a world change");
+    }
+
     private static void CaptureFault(string fault)
     {
         var (em, barrier, _, plan) = MakeCase(fault == "single" ? 1 : 17);
@@ -67,6 +99,25 @@ internal static partial class DeletionRegression
         Check(total == expected && (sched.Interrupted?.Items.Count ?? 0) == plan.Count - expected,
             $"{fault} should stop before the next batch and retain only unwritten items. Submitted {total}");
         Check(notice == "undo_record_failed", $"{fault} must report missing undo coverage, got {notice}");
+        if (fault == "record")
+        {
+            Check(sched.LastResult == "16|8|1|1|partial|8|record_failed|demo",
+                "Only the first eight are observed and recorded at interruption");
+            barrier.Playback(em);
+            sched.FlushPendingAuditLog();
+            Check(sched.LastResult == "16|16|1|1|partial|8|record_failed|demo",
+                "The second batch can disappear without being saved in history");
+            string summary = StatusLogger.Lines.Last();
+            Check(summary.Contains("Operation: demo") && summary.Contains("RecordedBatches: 1/2") &&
+                summary.Contains("Recorded: 8,") && summary.Contains("Stage: record_failed"),
+                "Log identifies failed record and actual saved prefix");
+        }
+        if (fault == "finish" || fault == "single")
+        {
+            sched.FlushPendingAuditLog();
+            Check(sched.LastResult.Contains("|unknown|0|finalize_failed|") &&
+                StatusLogger.Lines.Last().Contains("Stage: finalize_failed"), "Failed save never claims a recorded count");
+        }
         if (fault == "disconnect")
         {
             var rest = sched.RevalidateInterrupted(null);

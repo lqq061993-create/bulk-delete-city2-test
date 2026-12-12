@@ -14,6 +14,8 @@ namespace BulkDelete
         private ValueBinding<int> m_ThresholdBinding;
         private ValueBinding<bool> m_OverThresholdBinding;
         private ValueBinding<string> m_SelectionNoticeBinding;
+        private ValueBinding<string> m_CoverageEstimate;
+        private ValueBinding<string> m_DeletionResult;
 
         private ValueBinding<int> m_CountBuildingsBinding;
         private ValueBinding<int> m_CountTreesBinding;
@@ -139,6 +141,8 @@ namespace BulkDelete
             AddBinding(m_CascadeCountBinding = new ValueBinding<int>(Group, "cascadeCount", 0));
             AddBinding(m_ThresholdBinding = new ValueBinding<int>(Group, "threshold", 50));
             AddBinding(m_OverThresholdBinding = new ValueBinding<bool>(Group, "overThreshold", false));
+            AddBinding(m_CoverageEstimate = new ValueBinding<string>(Group, "coverageEstimate", string.Empty));
+            AddBinding(m_DeletionResult = new ValueBinding<string>(Group, "deletionResult", string.Empty));
             AddBinding(m_SelectionNoticeBinding = new ValueBinding<string>(Group, "selectionNotice", string.Empty));
 
             AddBinding(m_CountBuildingsBinding = new ValueBinding<int>(Group, "countBuildings", 0));
@@ -480,6 +484,8 @@ namespace BulkDelete
             m_SelectionProtectedBinding.Update(active && m_Tool.SelectionProtected);
             m_HasRetainedSelectionBinding.Update(active && m_Tool.HasRetainedSelection);
             m_InterruptedReviewRequiredBinding.Update(active && m_Tool.InterruptedReviewRequired);
+            m_CoverageEstimate.Update(active && m_Tool.HasPending ? m_Tool.CoverageEstimate : string.Empty);
+            m_DeletionResult.Update(active ? m_Tool.DeletionResult : string.Empty);
             m_UndoBusyBinding.Update(undoBusy);
             m_UndoCaptureAvailableBinding.Update(canUse && m_Tool != null && m_Tool.UndoCaptureAvailable);
 

@@ -10,7 +10,15 @@ namespace BulkDelete
         private string m_Ticket;
         private int m_Sequence;
         private bool m_ExpectedHistory;
+        private bool m_Partial;
         private bool m_RequiresHost;
+        internal int SavedCount { get; private set; }
+        internal int RecordedBatches { get; private set; }
+        internal string HistoryState { get; private set; } = "none";
+        internal string FailureStage { get; private set; } = "none";
+        internal double PreflightMs { get; private set; }
+        internal double SnapshotMs { get; private set; }
+        internal long SampledManagedBytes { get; private set; }
         internal bool RecordFailed { get; private set; }
         internal const string FailureNotice = "undo_record_failed";
 
@@ -19,23 +27,33 @@ namespace BulkDelete
         public (bool CanDelete, int CapturedCount, int UncapturedCount, string Reason) Prepare(
             World world, EntityManager em, string operationId, int revision, IReadOnlyCollection<Entity> roots,
             IReadOnlyCollection<Entity> submitted, IReadOnlyCollection<Entity> affected, bool underground,
-            PartialUndoGateState gate, bool allowPartial, bool resume = false)
+            PartialUndoGateState gate, bool allowPartial, bool resume = false, bool previewHadHost = false)
         {
+            SavedCount = RecordedBatches = 0;
+            HistoryState = FailureStage = "none";
+            PreflightMs = SnapshotMs = 0;
+            SampledManagedBytes = GC.GetTotalMemory(false);
             BridgeStatus status = m_Client.QueryStatus(world);
             if (status.BlocksDemolition) return (false, 0, 0, "undo_busy");
-            if (!resume) m_RequiresHost = false;
+            m_RequiresHost = previewHadHost || (resume && m_RequiresHost);
             RecordFailed = false;
             int total = Math.Max(affected.Count, submitted.Count);
             if (!status.Available)
             {
                 if (m_RequiresHost || allowPartial || gate.IsRequired)
+                {
+                    FailureStage = "offline_before_confirm";
                     return RequireConfirmation(0, total, "capture_failed");
-                return (true, 0, 0, string.Empty);
+                }
+                return (true, 0, submitted.Count, string.Empty);
             }
             m_RequiresHost = true;
             if (!status.CanRecordBulkDelete) return RequireConfirmation(0, total, "capture_failed");
 
+            long start = System.Diagnostics.Stopwatch.GetTimestamp();
             var preflight = m_Client.PreflightCoverage(world, em, operationId, revision, roots, submitted, affected, underground);
+            PreflightMs = Elapsed(start);
+            SampledManagedBytes = Math.Max(SampledManagedBytes, GC.GetTotalMemory(false));
             if (m_Client.QueryStatus(world).BlocksDemolition) return (false, 0, 0, "undo_busy");
             if (!preflight.Success || preflight.SelectionRevision != revision ||
                 (submitted.Count > 0 && preflight.CapturedEstimate == 0 && preflight.UncapturedEstimate == 0))
@@ -45,7 +63,10 @@ namespace BulkDelete
                 (!allowPartial || !gate.Accepts(revision, preflight.UncapturedEstimate, partialReason)))
                 return (false, preflight.CapturedEstimate, preflight.UncapturedEstimate, partialReason);
 
+            start = System.Diagnostics.Stopwatch.GetTimestamp();
             var capture = m_Client.BeginCaptureBeforeFirstWrite(world, em, operationId, revision, submitted, affected, underground);
+            SnapshotMs = Elapsed(start);
+            SampledManagedBytes = Math.Max(SampledManagedBytes, GC.GetTotalMemory(false));
             if (!capture.Success)
             {
                 if (m_Client.QueryStatus(world).BlocksDemolition) return (false, 0, 0, "undo_busy");
@@ -65,24 +86,38 @@ namespace BulkDelete
             m_Ticket = capture.TicketId;
             m_Sequence = 0;
             m_ExpectedHistory = capture.CapturedCount > 0;
+            m_Partial = capture.IsPartial || uncovered > 0;
             return (true, capture.CapturedCount, uncovered, string.Empty);
 
-            (bool, int, int, string) RequireConfirmation(int captured, int uncaptured, string reason) =>
-                (allowPartial && gate.Accepts(revision, uncaptured, reason), captured, uncaptured, reason);
+            (bool, int, int, string) RequireConfirmation(int captured, int uncaptured, string reason)
+            {
+                if (FailureStage == "none") FailureStage = "capture_failed";
+                return (allowPartial && gate.Accepts(revision, uncaptured, reason), captured, uncaptured, reason);
+            }
+
+            static double Elapsed(long start) =>
+                (System.Diagnostics.Stopwatch.GetTimestamp() - start) * 1000d / System.Diagnostics.Stopwatch.Frequency;
         }
 
         public string CheckBeforeWrite(World world)
         {
             BridgeStatus status = m_Client.QueryStatus(world);
             if (RecordFailed || (m_Ticket != null && (!status.Available || status.ActiveTicketId != m_Ticket)))
+            {
+                if (!RecordFailed) FailureStage = "disconnected_before_batch";
                 return FailureNotice;
+            }
             return status.BlocksDemolition ? "undo_busy" : null;
         }
 
         public void Record(World world, IReadOnlyCollection<Entity> submitted)
         {
             if (m_Ticket != null && submitted.Count > 0 && !RecordFailed)
+            {
                 RecordFailed = !m_Client.RecordSubmittedBatch(world, m_Ticket, ++m_Sequence, submitted);
+                if (RecordFailed) FailureStage = "record_failed";
+                else RecordedBatches++;
+            }
         }
 
         public bool Finish(World world, string reason)
@@ -97,7 +132,15 @@ namespace BulkDelete
             }
             var result = m_Client.FinalizeCapture(world, ticket, m_Sequence, reason);
             m_Sequence = 0;
-            return !RecordFailed && result.Completed && (!m_ExpectedHistory || result.PushedHistory);
+            // A successful Record call only stages data. Only the host's final receipt
+            // can establish how many snapshot entries were actually pushed.
+            bool saved = result.Completed && result.PushedHistory && result.CapturedTotal > 0;
+            SavedCount = saved ? result.CapturedTotal : 0;
+            bool failed = !result.Completed || (m_ExpectedHistory && !saved);
+            if (failed && FailureStage == "none") FailureStage = "finalize_failed";
+            HistoryState = failed ? "unknown" : !saved ? "none" :
+                m_Partial || RecordFailed || FailureStage != "none" || result.UncapturedTotal > 0 ? "partial" : "saved";
+            return !RecordFailed && !failed && FailureStage != "disconnected_before_batch";
         }
 
         public void Reset(World world, string reason)

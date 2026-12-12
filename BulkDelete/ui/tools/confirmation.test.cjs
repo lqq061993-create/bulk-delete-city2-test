@@ -266,3 +266,26 @@ test("discarding a remainder displays the number of objects already submitted", 
     assert.match(ui.text, /Discarded the remaining targets\. 23 objects were already submitted for deletion\./);
     assert.equal(ui.button("Delete Now"), undefined);
 });
+
+test("estimates precede confirmation and zero coverage still shows both counts", () => {
+    const normal = fixture({ coverageEstimate: "17|0|full", count: 17 });
+    assert.match(normal.text, /Estimated undo entries 17 · Uncovered 0/);
+    const offline = fixture({ coverageEstimate: "0|3|offline" });
+    assert.match(offline.text, /Uncovered 3.*offline/);
+    const lost = fixture({ ...partial, partialUndoReason: "capture_failed",
+        partialUndoCapturedCount: 0, partialUndoUncapturedCount: 3, coverageEstimate: "3|0|full" });
+    assert.match(lost.text, /Estimated undo entries 0 · Uncovered 3/);
+    assert.doesNotMatch(lost.text, /entries 3/);
+    lost.enter();
+    assert.deepEqual(lost.calls, []);
+});
+
+test("after an interrupted submission the footer distinguishes observation and history", () => {
+    const ui = fixture({ pending: false, count: 0, interruptedDeletionCount: 1,
+        deletionResult: "16|16|1|1|partial|8|record_failed|abcdef123456" });
+    assert.match(ui.text, /Submitted 16 · Observed gone 16 · Not submitted 1 \(review 1\)/);
+    assert.match(ui.text, /Partial history · saved 8/);
+    const failed = fixture({ pending: false, count: 0, deletionResult: "17|17|0|0|unknown|0|finalize_failed|abc" });
+    assert.match(failed.text, /History save unconfirmed/);
+    assert.doesNotMatch(failed.text, /History saved/);
+});

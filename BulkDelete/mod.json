@@ -2,7 +2,7 @@
   "id": "BulkDelete",
   "displayName": "一次删除多个资产（测试版）",
   "author": "DaFeiYu × HaJiMi × GPT",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "《批量删除》的子模组测试版，由 AI 制作。新增圆形、方形和五角星涂抹选取，支持拖动预览、界面切换和筛选后分批拆除。原版和测试版请二选一，避免重复订阅。",
   "isCodeMod": true,
   "dependencies": []

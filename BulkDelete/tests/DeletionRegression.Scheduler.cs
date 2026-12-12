@@ -144,7 +144,8 @@ namespace BulkDelete
 
     internal static class StatusLogger
     {
-        public static void AppendStatusLine(string line) { }
+        public static readonly List<string> Lines = new();
+        public static void AppendStatusLine(string line) => Lines.Add(line);
     }
 
     internal sealed class InactiveUndoClient : IUndoInteropClient

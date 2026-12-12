@@ -2,18 +2,19 @@
 
 ![一次删除多个资产，测试版](BulkDelete/Properties/Thumbnail.jpg)
 
-《城市：天际线 II》批量拆除模组，版本 **0.1.1**。这是《批量删除》的子模组测试版，由 AI 制作，代码、界面和封面均由 AI 生成或迭代。[批量删除原项目](https://github.com/lqq061993-create/bulk-delete-city2)
+《城市：天际线 II》批量拆除模组，当前源码版本 **0.1.2**。这是《批量删除》的子模组测试版，由 AI 制作，代码、界面和封面均由 AI 生成或迭代。[批量删除原项目](https://github.com/lqq061993-create/bulk-delete-city2)
 
 **原版和测试版请二选一，避免重复订阅。** 测试版可单独使用。已有本地安装的玩家，请在本地版和订阅版之间选用一个。
 
-[Paradox Mods 订阅](https://mods.paradoxplaza.com/mods/171548/Windows) · [GitHub 0.1.1 测试包](https://github.com/lqq061993-create/bulk-delete-city2-test/releases/tag/v0.1.1) · [本次修复、实机验收和下一步计划](NEXT.md)
+[Paradox Mods 订阅](https://mods.paradoxplaza.com/mods/171548/Windows) · [上一版 0.1.1 测试包](https://github.com/lqq061993-create/bulk-delete-city2-test/releases/tag/v0.1.1) · [本次修复、实机验收和下一步计划](NEXT.md)
 
-## 0.1.1 有哪些变化
+## 0.1.2 开发版源码
 
-- 确认后被替换的目标会留待复核。打开跳过复核也不会直接拆掉替换后的资产。
-- 设置的每批目标数也适用于小选区。一个目标的附属对象可能需要一起提交。
-- 联用 [撤回上一步](https://github.com/lqq061993-create/UndoLastAction) 时，车辆和行人等移动对象会在拆除前提示。记录中断后，工具会停止继续提交并保留剩余目标。已经提交的部分可能无法撤回，请先核对历史。
-- 建议两个模组都更新到 0.1.1。单独使用本模组时没有撤回功能。请先备份存档。
+- 确认前显示预计可撤回与不可撤回的数量和原因。预览后服务断开，需要重新确认。
+- 操作后分别显示已提交、观察到消失、未提交、待复核和写入历史的数量。提交 16 个、保存 8 项时，历史只显示 8 项。
+- [本地日志汇总脚本](BulkDelete/Read-DeletionReport.ps1) 可以按操作编号关联 [撤回上一步](https://github.com/lqq061993-create/UndoLastAction) 的记录，汇总预检、快照和首批提交耗时。
+
+当前已完成离线测试和界面打包。0.1.2 尚待游戏程序集构建和实机验证。上方 ZIP 对应 0.1.1。单装本模组没有撤回功能，请使用存档副本测试。
 
 ## 功能
 

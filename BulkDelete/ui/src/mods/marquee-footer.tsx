@@ -201,6 +201,26 @@ export function MarqueeFooter(props: {
     const hasPending = !isDrafting && sel.pending && sel.count > 0;
     const hasInterruptedDeletion = sel.interruptedDeletionCount > 0;
     const partialUndo = sel.partialUndo;
+    const [covered, uncovered, estimateReason] = sel.coverageEstimate.split("|");
+    const [submitted, observed, review, pending, history, saved, failure, operation] = sel.deletionResult.split("|");
+    const historyText: Record<string, string> = {
+        saved: t("BulkDelete.HistorySaved", "History saved {0}"),
+        partial: t("BulkDelete.HistoryPartial", "Partial history · saved {0}"),
+        unknown: t("BulkDelete.HistoryUnknown", "History save unconfirmed"),
+        none: t("BulkDelete.HistoryNone", "No undo history"),
+    };
+    const reasons: Record<string, string> = {
+        dynamic_targets: t("BulkDelete.TrafficNotRecorded", "Moving targets such as vehicles and pedestrians cannot be restored."),
+        capacity_limit: t("BulkDelete.CoverageLimit", "Snapshot limit or unsupported assets."),
+        offline: t("BulkDelete.CoverageOffline", "Undo service offline."),
+        unavailable: t("BulkDelete.CoverageUnavailable", "Coverage unavailable. Recheck before deletion."),
+        capture_failed: t("BulkDelete.CoverageUnavailable", "Coverage unavailable. Recheck before deletion."),
+    };
+    const coverage = (yes: string, no: string, reason: string) => [
+        t("BulkDelete.CoverageEstimate", "Estimated undo entries {0} · Uncovered {1}")
+            .replace("{0}", yes).replace("{1}", no),
+        reasons[reason],
+    ].filter(Boolean).join(" ");
     const captureFailed = partialUndo.reason === "capture_failed" || partialUndo.capturedCount === 0;
     const showConfirmation = hasPending && !sel.selectionProtected &&
         (!hasInterruptedDeletion || sel.reviewingInterruptedDeletion);
@@ -397,6 +417,14 @@ export function MarqueeFooter(props: {
                                 {t("BulkDelete.KeepBuildingsBtn", "Keep Buildings")}
                             </Button>
                         </div>
+                    </div>
+                )}
+                {!hasPending && !isDrafting && sel.deletionResult && !editingRoadFacilities && (
+                    <div className={history === "unknown" || failure !== "none" || Number(review) > 0
+                        ? styles.importantWarnBanner : styles.infoHintBanner} role="status">
+                        {t("BulkDelete.ResultCounts", "Submitted {0} · Observed gone {1} · Not submitted {2} (review {3})")
+                            .replace("{0}", submitted).replace("{1}", observed).replace("{2}", pending).replace("{3}", review)}
+                        {" · "}{historyText[history]?.replace("{0}", saved)}{" · #"}{operation?.slice(0, 8)}
                     </div>
                 )}
                 {sel.restoreNotice && (
@@ -608,16 +636,15 @@ export function MarqueeFooter(props: {
                                 {t("BulkDelete.SelectionProtected", "This selection would remove a protected object. Adjust the area or filters.")}
                             </div>
                         )}
+                        {!partialUndo.required && !editingRoadFacilities && sel.coverageEstimate && (
+                            <div className={Number(uncovered) > 0 ? styles.importantWarnBanner : styles.infoHintBanner} role="status">
+                                {coverage(covered, uncovered, estimateReason)}
+                            </div>
+                        )}
                         {partialUndo.required && (
                             <div className={styles.importantWarnBanner} role="status">
-                                {partialUndo.reason === "dynamic_targets" && (
-                                    <span>{t("BulkDelete.TrafficNotRecorded", "Moving targets such as vehicles and pedestrians cannot be restored.")} </span>
-                                )}
-                                {captureFailed
-                                    ? t("BulkDelete.PartialUndoCaptureFailed", "This deletion cannot be undone.")
-                                    : t("BulkDelete.PartialUndoCoverage", "Undo can cover {0} objects. {1} will not be recorded.")
-                                        .replace("{0}", String(partialUndo.capturedCount))
-                                        .replace("{1}", String(partialUndo.uncapturedCount))}
+                                {coverage(String(partialUndo.capturedCount), String(partialUndo.uncapturedCount), partialUndo.reason)}
+                                {captureFailed && " " + t("BulkDelete.PartialUndoCaptureFailed", "This deletion cannot be undone.")}
                             </div>
                         )}
                         {editingRoadFacilities && (
