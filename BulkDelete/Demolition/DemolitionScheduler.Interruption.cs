@@ -71,7 +71,7 @@ namespace BulkDelete
                     Items = roots,
                     Nodes = nodes,
                     Underground = m_BatchedDeletionUnderground,
-                    RequiresReview = reason == "changed",
+                    RequiresReview = reason == "changed" || reason == "record_failed" || m_Notice == UndoCaptureSession.FailureNotice,
                     UnitCount = unitCount,
                     LargestUnit = largestUnit
                 };
@@ -113,7 +113,12 @@ namespace BulkDelete
             m_DeferredDeletionNodes = null;
             m_BlockedDeletionNodes = null;
             m_RootImpact = null;
-            m_Capture.Finish(World, m_InterruptedDeletion?.Items.Count + m_InterruptedDeletion?.Nodes.Count ?? 0, state);
+            if (!m_Capture.Finish(World, state))
+            {
+                m_Notice = UndoCaptureSession.FailureNotice;
+                if (m_InterruptedDeletion != null) m_InterruptedDeletion.RequiresReview = true;
+                state = "record_failed";
+            }
             if (m_PendingAuditLog != null)
             {
                 if (m_TaskRecord != null)

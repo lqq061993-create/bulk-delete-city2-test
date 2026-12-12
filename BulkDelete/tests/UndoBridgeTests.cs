@@ -74,15 +74,15 @@ namespace BulkDelete
                 bridge.RecordSubmittedBatch(world, host.LastTicket, 1, targets);
                 bridge.RecordSubmittedBatch(new World { SequenceNumber = 8 }, host.LastTicket, 2, targets);
                 AssertEqual(1, host.Batches, "Duplicate batches and tickets from other worlds are ignored");
-                session.Finish(world, 1, "stopped");
+                session.Finish(world, "stopped");
                 AssertEqual(1, host.Finalizations, "Pause settles its submitted segment");
-                AssertEqual(1, host.UnsubmittedAtFinish, "Pause records the remainder");
+                AssertEqual(1, host.BatchCountAtFinish, "v1 passes submitted batches, independent of remainder");
 
-                host.EstimatedUncovered = 0;
+                host.EstimatedUncovered = 0; // start a separate operation
                 AssertTrue(session.Prepare(world, default, "resume", 11, targets, targets, targets, true, gate, false).CanDelete,
                     "Resume starts a new capture");
                 AssertEqual(2, host.Starts, "Resume uses a distinct ticket");
-                session.Finish(world, 2, "complete");
+                session.Finish(world, "complete");
                 AssertEqual(1, host.Finalizations, "An empty segment is not sent as an undo entry");
                 AssertEqual(1, host.Resets, "The empty segment releases its capture");
 
@@ -98,7 +98,7 @@ namespace BulkDelete
                 session.Prepare(world, default, "unload", 13, targets, targets, targets, false, gate, false);
                 domain.SetData(UndoBridgeClient.ContractKey, null);
                 session.Record(world, targets);
-                session.Finish(world, 0, "complete");
+                session.Finish(world, "complete");
                 AssertEqual(1, host.Batches, "A retiring host does not receive further reports");
                 AssertTrue(!bridge.QueryStatus(world).Available, "Removed host degrades to standalone");
             }
@@ -120,7 +120,7 @@ namespace BulkDelete
             internal int Batches;
             internal int Finalizations;
             internal int Resets;
-            internal int UnsubmittedAtFinish;
+            internal int BatchCountAtFinish;
             internal string LastTicket;
             internal string ActiveTicket;
 
@@ -143,9 +143,9 @@ namespace BulkDelete
                         return (true, operation, EstimatedUncovered > 0, affected.Count - EstimatedUncovered, EstimatedUncovered, "");
                     }));
                 Table.Add("recordBatch", (Action<World, string, int, IReadOnlyCollection<Entity>>)((_, _, _, _) => Batches++));
-                Table.Add("finalizeCapture", (Func<World, string, int, string, (bool, int, int)>)((_, _, remainder, _) =>
+                Table.Add("finalizeCapture", (Func<World, string, int, string, (bool, int, int)>)((_, _, batches, _) =>
                 {
-                    UnsubmittedAtFinish = remainder;
+                    BatchCountAtFinish = batches;
                     ActiveTicket = null;
                     Finalizations++;
                     return (true, 2, 0);

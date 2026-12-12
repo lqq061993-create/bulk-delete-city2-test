@@ -31,6 +31,7 @@ namespace BulkDelete
         internal RoadFacilityMode FacilityMode;
         internal List<RoadFacilityTarget> FacilityTargets;
         internal bool AffectsProtectedObject;
+        internal bool RequiresIdentityReview;
         internal SafetyOptions Safety;
         internal (World World, SelectionFilterMask Mask, SafetyOptions Safety, bool Underground)? BrushCollection;
         public int CascadeTotalCount => Plan?.Affected.Count ?? 0;

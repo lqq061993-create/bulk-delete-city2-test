@@ -212,6 +212,7 @@ namespace BulkDelete
         public void ClearPending()
         {
             m_FacilityBatch = null;
+            bool wasRunning = m_Demolition.IsRunning;
             m_Demolition.PauseDeletion("stopped");
             ResetLiveSelectionPreview();
             m_ReevaluatePendingAfterDraft = false;
@@ -222,6 +223,7 @@ namespace BulkDelete
             m_CachedImpactReport = string.Empty;
             m_CachedImpactRevision = -1;
             SetPending(null);
+            if (wasRunning && m_Demolition.RecordingFailed) SelectionNotice = UndoCaptureSession.FailureNotice;
         }
 
         private void SetPendingResultAndBumpRevision(SelectionResult result)
@@ -298,7 +300,7 @@ namespace BulkDelete
             if (m_Demolition.IsRunning)
             {
                 m_Demolition.PauseDeletion("stopped");
-                SelectionNotice = "deletion_stopped";
+                SelectionNotice = m_Demolition.RecordingFailed ? UndoCaptureSession.FailureNotice : "deletion_stopped";
             }
             if (IsReviewingInterruptedDeletion)
             {

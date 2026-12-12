@@ -240,9 +240,9 @@ namespace BulkDelete
             var interrupted = m_Demolition.Interrupted;
             var result = m_Demolition.RevalidateInterrupted(null);
             bool hasNewImportant = DemolitionScheduler.HasNewImportantBuilding(result, interrupted.Approved);
-            bool expanded = result.Plan.ExpandsConfirmation(interrupted.Approved.Plan);
+            bool needsReview = result.RequiresIdentityReview || result.Plan.ExpandsConfirmation(interrupted.Approved.Plan);
             SetUndergroundState(interrupted.Underground, reevaluate: false);
-            SetPending(result, changed: hasNewImportant || expanded,
+            SetPending(result, changed: hasNewImportant || needsReview,
                 openImportantModal: hasNewImportant && !result.AffectsProtectedObject,
                 retainIfEmpty: true, interruptedReview: true);
             if (result.Plan.Submitted.Count == 0)
@@ -251,7 +251,7 @@ namespace BulkDelete
                 return;
             }
 
-            if (result.AffectsProtectedObject || hasNewImportant || expanded) return;
+            if (result.AffectsProtectedObject || hasNewImportant || needsReview) return;
             QueueDeletion(skipRevalidation);
             PlayUiSound(selectEntity: true);
         }

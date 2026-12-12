@@ -24,6 +24,7 @@ internal static partial class DeletionRegression
         TestOrphanedRoadsCanBePickedAfterTheirOwnerIsGone();
         TestBatchWindowUsesApprovedImpact();
         TestSchedulerPacksIndependentRoadUnits();
+        TestBatchSizeAndTargetIdentity();
         TestLargeDeletionPreparation();
         TestMissedApprovedRoadStaysInRemainderWhenReviewIsSkipped();
         TestPauseExcludeLiveBuildingRetainsOwnedPortalNode();

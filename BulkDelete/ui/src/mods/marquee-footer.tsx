@@ -105,6 +105,12 @@ function renderSelectionNotice(
     if (notice === "deletion_blocked_compat") {
         return <div className={styles.importantWarnBanner}>{t("BulkDelete.DeletionBlockedCompat", "This game build is not verified; demolition is unavailable.")}</div>;
     }
+    if (notice === "undo_record_failed") {
+        return <div className={styles.importantWarnBanner} role="alert">{t("BulkDelete.UndoRecordFailed", "Undo recording was interrupted. Submitted items may not be recoverable. Check history before continuing.")}</div>;
+    }
+    if (notice === "undo_busy") {
+        return <div className={styles.infoHintBanner} role="status">{t("BulkDelete.UndoBusyNotice", "Finish or stop the current undo or redo before deleting.")}</div>;
+    }
     if (notice === "deletion_observe_timeout") {
         return <div className={styles.importantWarnBanner}>{t("BulkDelete.DeletionObserveTimeout", "Timed out waiting for demolition results; further submissions are paused.")}</div>;
     }
@@ -195,7 +201,7 @@ export function MarqueeFooter(props: {
     const hasPending = !isDrafting && sel.pending && sel.count > 0;
     const hasInterruptedDeletion = sel.interruptedDeletionCount > 0;
     const partialUndo = sel.partialUndo;
-    const captureFailed = partialUndo.reason === "capture_failed";
+    const captureFailed = partialUndo.reason === "capture_failed" || partialUndo.capturedCount === 0;
     const showConfirmation = hasPending && !sel.selectionProtected &&
         (!hasInterruptedDeletion || sel.reviewingInterruptedDeletion);
     const canConfirm = showConfirmation && sel.compatCanSubmit && !sel.undoBusy && !modalOpen && !preparingDeletion;
@@ -604,8 +610,11 @@ export function MarqueeFooter(props: {
                         )}
                         {partialUndo.required && (
                             <div className={styles.importantWarnBanner} role="status">
+                                {partialUndo.reason === "dynamic_targets" && (
+                                    <span>{t("BulkDelete.TrafficNotRecorded", "Moving targets such as vehicles and pedestrians cannot be restored.")} </span>
+                                )}
                                 {captureFailed
-                                    ? t("BulkDelete.PartialUndoCaptureFailed", "Undo could not record this deletion.")
+                                    ? t("BulkDelete.PartialUndoCaptureFailed", "This deletion cannot be undone.")
                                     : t("BulkDelete.PartialUndoCoverage", "Undo can cover {0} objects. {1} will not be recorded.")
                                         .replace("{0}", String(partialUndo.capturedCount))
                                         .replace("{1}", String(partialUndo.uncapturedCount))}

@@ -3,6 +3,7 @@ namespace BulkDelete
     internal struct BridgeStatus
     {
         public bool Available;
+        public string ActiveTicketId;
         public bool CanRecordBulkDelete;
         public bool IsUndoBusy;
         public bool IsUndoPaused;
@@ -17,6 +18,7 @@ namespace BulkDelete
         public int SelectionRevision;
         public int CapturedEstimate;
         public int UncapturedEstimate;
+        public int LegacyMovingCount;
         public int[] UncapturedByCategory;
         public bool NeedsPartialConfirm;
         public string Reason;
@@ -34,6 +36,7 @@ namespace BulkDelete
 
     internal struct FinalizeResult
     {
+        public bool Completed;
         public bool PushedHistory;
         public int CapturedTotal;
         public int UncapturedTotal;

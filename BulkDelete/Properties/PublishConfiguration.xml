@@ -3,7 +3,7 @@
   <ModId Value="171548" />
   <DisplayName Value="一次删除多个资产（测试版）" />
   <ShortDescription Value="《批量删除》子模组测试版，由 AI 制作。新增三种涂抹笔刷、渐变选区和界面切换。原版和测试版请二选一，避免重复订阅。" />
-  <LongDescription>这是《批量删除》的子模组测试版 0.1，由 AI 制作，可单独使用。原版和测试版请二选一，避免重复订阅。
+  <LongDescription>这是《批量删除》的子模组测试版 0.1.1，由 AI 制作，可单独使用。原版和测试版请二选一，避免重复订阅。
 
 GitHub 仓库 [https://github.com/lqq061993-create/bulk-delete-city2-test](https://github.com/lqq061993-create/bulk-delete-city2-test)
 
@@ -15,10 +15,10 @@ Paradox 论坛 [讨论与反馈](https://forum.paradoxplaza.com/forum/threads/bu
 - **选区预览**。涂过的范围带淡色轮廓和缓慢变色的半透明填充，拖动绘制时可预览命中的资产。
 - **界面切换**。可在经典界面和游戏风格界面之间切换，模组会记住所选样式。</LongDescription>
   <Thumbnail Value="Properties/Thumbnail.jpg" />
-  <ModVersion Value="0.1" />
+  <ModVersion Value="0.1.1" />
   <GameVersion Value="1.7.*" />
   <Tag Value="Code Mod" />
   <ForumLink Value="https://forum.paradoxplaza.com/forum/threads/bulk-delete-beta-0-1-feedback.1954924/" />
-  <ChangeLog Value="首个测试版。加入三种涂抹笔刷、半透明渐变选区、绘制时对象预览和界面风格切换。" />
+  <ChangeLog Value="0.1.1 测试版。替换过的资产需重新确认。分批数量设置适用于小选区，撤回服务中断时停止后续提交，车辆和行人无法撤回时提前提示。" />
   <ExternalLink Type="github" Url="https://github.com/lqq061993-create/bulk-delete-city2-test" />
 </Publish>

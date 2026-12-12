@@ -131,7 +131,7 @@ namespace BulkDelete
     {
         public int DeletionBatchSize => 8;
         public int DeletionBatchBudgetMs => 8;
-        public bool SkipBatchRevalidation => true;
+        public bool SkipBatchRevalidation { get; set; } = true;
         public SelectionFilterMask BuildFilterMask() => SelectionFilterMask.All;
         public SafetyOptions BuildSafetyOptions() => SafetyOptions.Default;
     }
@@ -156,7 +156,7 @@ namespace BulkDelete
         public CaptureSessionResult BeginCaptureBeforeFirstWrite(World world, EntityManager manager, string operation, int revision,
             IReadOnlyCollection<Entity> submitted, IReadOnlyCollection<Entity> affected, bool underground) =>
             throw new InvalidOperationException("No undo host");
-        public void RecordSubmittedBatch(World world, string ticket, int batchSequenceId, IReadOnlyCollection<Entity> submitted) =>
+        public bool RecordSubmittedBatch(World world, string ticket, int batchSequenceId, IReadOnlyCollection<Entity> submitted) =>
             throw new InvalidOperationException("No undo host");
         public FinalizeResult FinalizeCapture(World world, string ticket, int unsubmitted, string reason) =>
             throw new InvalidOperationException("No undo host");

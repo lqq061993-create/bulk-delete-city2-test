@@ -48,14 +48,16 @@ namespace BulkDelete
                 // The host reserves its undo engine for this capture until the segment finishes.
                 // It reports that reservation as busy and independently refuses to start a replay.
                 bool ownsCapture = m_Tickets.TryGetValue(world, out Ticket ticket) &&
-                    ticket.WorldSequence == world.SequenceNumber;
+                    ticket.WorldSequence == world.SequenceNumber && status.isBusy;
+                if (ticket != null && !ownsCapture) m_Tickets.Remove(world);
                 return new BridgeStatus
                 {
                     Available = true,
-                    CanRecordBulkDelete = status.canRecord,
+                    ActiveTicketId = ownsCapture ? ticket.Id : null,
+                    CanRecordBulkDelete = status.canRecord || (ownsCapture && !status.isPaused),
                     IsUndoBusy = status.isBusy && !ownsCapture,
                     IsUndoPaused = status.isPaused,
-                    UnavailableReason = status.reason,
+                    UnavailableReason = ownsCapture && !status.isPaused ? string.Empty : status.reason,
                 };
             }
             catch (Exception ex)
@@ -74,12 +76,30 @@ namespace BulkDelete
             try
             {
                 var result = m_Preflight(world, em, operationId, selectionRevision, selectedRoots, plannedSubmitted, plannedAffected, underground);
+                // v0.1 hosts omitted explicitly selected traffic from their six static categories.
+                int legacyMoving = 0;
+                if (result.reason != "dynamic_targets" && selectedRoots != null)
+                {
+                    var submitted = plannedSubmitted as HashSet<Entity> ?? new HashSet<Entity>(plannedSubmitted);
+                    foreach (Entity root in selectedRoots)
+                    {
+                        if (submitted.Contains(root) && em.Exists(root) &&
+                            (em.HasComponent<Game.Vehicles.Vehicle>(root) || em.HasComponent<Game.Creatures.Creature>(root) ||
+                             em.HasComponent<Game.Objects.Moving>(root)))
+                        {
+                            legacyMoving++;
+                            result.uncovered++;
+                            result.reason = "dynamic_targets";
+                        }
+                    }
+                }
                 return new CoveragePreflightResult
                 {
-                    Success = true,
+                    Success = result.reason != "no_coverage",
                     SelectionRevision = selectionRevision,
                     CapturedEstimate = result.captured,
                     UncapturedEstimate = result.uncovered,
+                    LegacyMovingCount = legacyMoving,
                     UncapturedByCategory = result.byCategory,
                     NeedsPartialConfirm = result.isPartial || result.uncovered > 0,
                     Reason = result.reason,
@@ -128,29 +148,32 @@ namespace BulkDelete
             }
         }
 
-        public void RecordSubmittedBatch(World world, string ticketId, int batchSequenceId, IReadOnlyCollection<Entity> submittedEntities)
+        public bool RecordSubmittedBatch(World world, string ticketId, int batchSequenceId, IReadOnlyCollection<Entity> submittedEntities)
         {
-            if (submittedEntities.Count == 0 || !TryGetTicket(world, ticketId, out Ticket ticket)
-                || !ticket.RecordedBatches.Add(batchSequenceId)) return;
+            if (!TryGetTicket(world, ticketId, out Ticket ticket)) return false;
+            if (submittedEntities.Count == 0 || ticket.RecordedBatches.Contains(batchSequenceId)) return true;
             try
             {
                 m_Record(world, ticketId, batchSequenceId, submittedEntities);
+                ticket.RecordedBatches.Add(batchSequenceId);
+                return true;
             }
             catch (Exception ex)
             {
                 Report("recordBatch", ex);
-                NotifyWorldOrLifecycleReset(world, ticketId, "record_failed");
+                // Keep the ticket for one finalization attempt, including earlier successful batches.
+                return false;
             }
         }
 
-        public FinalizeResult FinalizeCapture(World world, string ticketId, int unsubmittedCount, string endReason)
+        public FinalizeResult FinalizeCapture(World world, string ticketId, int batchCount, string endReason)
         {
             if (!TryGetTicket(world, ticketId, out _)) return default;
             m_Tickets.Remove(world);
             try
             {
-                var result = m_Finalize(world, ticketId, unsubmittedCount, endReason);
-                return new FinalizeResult { PushedHistory = result.pushed, CapturedTotal = result.captured, UncapturedTotal = result.uncovered };
+                var result = m_Finalize(world, ticketId, batchCount, endReason);
+                return new FinalizeResult { Completed = true, PushedHistory = result.pushed, CapturedTotal = result.captured, UncapturedTotal = result.uncovered };
             }
             catch (Exception ex)
             {

@@ -142,6 +142,24 @@ test("capture failure requires explicit deletion without undo", () => {
     assert.deepEqual(ui.calls, [["confirmPartialUndo", 7]]);
 });
 
+test("traffic requires explicit consent and a selection with no coverage never promises partial undo", () => {
+    for (const captured of [0, 1]) {
+        const ui = fixture({ ...partial, partialUndoReason: "dynamic_targets", partialUndoCapturedCount: captured });
+        ui.enter();
+        assert.deepEqual(ui.calls, []);
+        assert.match(ui.text, /vehicles and pedestrians cannot be restored/);
+        const button = ui.button(captured ? "Delete with partial undo" : "Delete without undo");
+        assert.ok(button && !button.disabled);
+        button.onSelect();
+        assert.deepEqual(ui.calls, [["confirmPartialUndo", 7]]);
+    }
+});
+
+test("an interrupted recording stays visible after the submitted selection closes", () => {
+    const ui = fixture({ selectionNotice: "undo_record_failed", pending: false, count: 0 });
+    assert.match(ui.text, /Undo recording was interrupted/);
+});
+
 test("bridge activity disables pending, partial, and important confirmations", () => {
     for (const [values, component, label] of [
         [{}, "footer", "Confirm deletion"],

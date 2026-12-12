@@ -44,8 +44,8 @@ namespace BulkDelete
                         m_TaskRecord.Review += m_LastBatchSubmitted.Count;
                         LogBatchRecord("observe-timeout", m_TaskRecord);
                         FinishBatchObservation();
-                        PauseDeletion("changed");
                         m_Notice = "deletion_observe_timeout";
+                        PauseDeletion("changed");
                         return;
                     }
 
@@ -70,12 +70,12 @@ namespace BulkDelete
                 if (m_BlockedDeletionItems != null || m_BlockedDeletionNodes != null)
                 {
                     PauseDeletion("changed");
-                    m_Notice = m_InterruptedDeletion != null ? "deletion_changed" : string.Empty;
+                    if (!RecordingFailed) m_Notice = m_InterruptedDeletion != null ? "deletion_changed" : string.Empty;
                 }
                 else
                 {
-                    FinishDeletionBatches("complete");
                     m_Notice = string.Empty;
+                    FinishDeletionBatches("complete");
                 }
                 return;
             }
@@ -154,8 +154,8 @@ namespace BulkDelete
             {
                 // The gate refused this batch, so nothing was written and the cursor must not move: the
                 // batch task stops here and the remainder goes back to the player.
-                PauseDeletion("stopped");
                 m_Notice = blockReason;
+                PauseDeletion("stopped");
                 return;
             }
             KeepUnsubmittedTargets(approved.Plan, cleaningNodes, nodeOffset, length);
@@ -166,6 +166,12 @@ namespace BulkDelete
             m_TaskRecord.Pending = remaining - length +
                 (m_BlockedDeletionItems?.Count ?? 0) + (m_BlockedDeletionNodes?.Count ?? 0);
             RecordObservation(batch.Plan);
+            if (m_Capture.RecordFailed)
+            {
+                // Commands have already been queued. Keep only the remainder and settle the prefix once.
+                PauseDeletion("record_failed");
+                return;
+            }
 
             // Measured cost of the batch itself (revalidation plus command creation), not of the
             // game processing it; that is what the next batch length is derived from.
@@ -207,6 +213,7 @@ namespace BulkDelete
             bool cleaningNodes, int length, out Entity expansionTarget)
         {
             expansionTarget = Entity.Null;
+            if (batch.RequiresIdentityReview) return "asset-replaced";
             if (batch.AffectsProtectedObject) return "protected-object";
             if (HasNewImportantBuilding(batch, approved)) return "new-important-building";
             if (batch.Plan.TryFindConfirmationExpansion(approved.Plan, out expansionTarget)) return "cascade-expanded";
@@ -236,8 +243,8 @@ namespace BulkDelete
         {
             // Final write boundary: every path that can delete an entity goes through here, so the
             // compatibility gate is checked again immediately before the command buffer is filled.
-            if (m_UndoClient.QueryStatus(World).BlocksDemolition)
-                return "undo_busy";
+            string recordingBlock = m_Capture.CheckBeforeWrite(World);
+            if (recordingBlock != null) return recordingBlock;
             int tier = (int)m_GetDeletionTier();
             if (!DeletionGate.TryClaimSubmit(tier, out string gateReason))
             {

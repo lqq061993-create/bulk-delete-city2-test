@@ -174,11 +174,11 @@ namespace BulkDelete
         private EntityManager EntityManager => World.EntityManager;
         private readonly ToolOutputBarrier m_DeletionBarrier;
         private readonly Func<CompatibilityTier> m_GetDeletionTier;
-        private readonly IUndoInteropClient m_UndoClient;
         private readonly UndoCaptureSession m_Capture;
         private readonly HashSet<Entity> m_SubmittedEntities = new HashSet<Entity>();
         private string m_Notice;
 
+        public bool RecordingFailed => m_Notice == UndoCaptureSession.FailureNotice;
         public bool IsRunning => m_BatchedDeletion != null;
         public InterruptedDeletion Interrupted => m_InterruptedDeletion;
 
@@ -188,7 +188,6 @@ namespace BulkDelete
             World = world;
             m_DeletionBarrier = deletionBarrier;
             m_GetDeletionTier = getDeletionTier;
-            m_UndoClient = undoClient;
             m_Capture = new UndoCaptureSession(undoClient);
         }
 
@@ -204,7 +203,7 @@ namespace BulkDelete
                 affected = result.Plan.Affected.Where(entity => !m_SubmittedEntities.Contains(entity)).ToArray();
             }
             return m_Capture.Prepare(World, EntityManager, operation, revision,
-                result.Entities, submitted, affected, underground, gate, allowPartial);
+                result.Entities, submitted, affected, underground, gate, allowPartial, resume);
         }
 
         public (bool Started, string Notice) Start(SelectionResult result, bool skipRevalidation, bool underground,
@@ -230,8 +229,8 @@ namespace BulkDelete
                     return (false, blockReason);
                 }
                 m_InterruptedDeletion = null;
-                m_Capture.Finish(World, 0, "complete");
-                return (true, string.Empty);
+                bool recorded = m_Capture.Finish(World, "complete");
+                return (true, recorded ? string.Empty : UndoCaptureSession.FailureNotice);
             }
 
             targets ??= PrepareBatchTargets(result, resume);
@@ -266,8 +265,9 @@ namespace BulkDelete
             if (stopped)
             {
                 inputDeps.Complete();
+                m_Notice = "deletion_stopped";
                 PauseDeletion("stopped");
-                return "deletion_stopped";
+                return m_Notice;
             }
             if (m_LastBatchOutstanding > 0) inputDeps.Complete();
             BatchAdvance advance = BatchWindowPolicy.Evaluate(m_LastBatchOutstanding, BatchObservedAll(),

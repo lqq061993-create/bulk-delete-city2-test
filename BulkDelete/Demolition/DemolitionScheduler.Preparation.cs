@@ -59,7 +59,8 @@ namespace BulkDelete
         }
 
         internal static bool RequiresBatches(SelectionResult result) =>
-            result.Plan != null && (result.EffectiveCount > MaxBatchImpact || result.Plan.Submitted.Count > MaxBatchRoots);
+            result.Plan != null && (result.EffectiveCount > MaxBatchImpact || result.Plan.Submitted.Count > MaxBatchRoots ||
+                result.Count > ResolveBatchSize());
 
         internal static double ElapsedMilliseconds(long started) =>
             (Stopwatch.GetTimestamp() - started) * 1000d / Stopwatch.Frequency;
@@ -117,7 +118,7 @@ namespace BulkDelete
             bool crossesWarning = preparation?.AutoApproved != true &&
                 !ConfirmationPolicy.NeedsLargeSelectionWarning(reviewed.EffectiveCount, threshold) &&
                 ConfirmationPolicy.NeedsLargeSelectionWarning(current.EffectiveCount, threshold);
-            bool needsReview = newImportant || current.Plan.ExpandsConfirmation(reviewed.Plan) ||
+            bool needsReview = current.RequiresIdentityReview || newImportant || current.Plan.ExpandsConfirmation(reviewed.Plan) ||
                 (!skipReview && ((MissesLiveStaticTarget(current, reviewed.Items, 0, reviewed.Items.Count) &&
                       current.Plan.LosesStructuralApproval(reviewed.Plan)) || crossesWarning));
             if (preparation != null) preparation.LiveReviewMs = ElapsedMilliseconds(started);

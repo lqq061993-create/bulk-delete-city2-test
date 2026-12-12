@@ -110,11 +110,13 @@ internal static partial class DeletionRegression
         internal HashSet<Entity> Captured;
         internal int CaptureCount;
         internal int RecordCount;
+        internal string Fault;
+        internal bool Offline;
 
         internal PreparationUndoClient(ToolOutputBarrier barrier) => m_Barrier = barrier;
 
         public BridgeStatus QueryStatus(World world) =>
-            new BridgeStatus { Available = true, CanRecordBulkDelete = true };
+            Offline ? default : new BridgeStatus { Available = true, CanRecordBulkDelete = true, ActiveTicketId = CaptureCount > 0 ? "staged" : null };
 
         public CoveragePreflightResult PreflightCoverage(World world, EntityManager manager, string operation, int revision,
             IReadOnlyCollection<Entity> roots, IReadOnlyCollection<Entity> submitted, IReadOnlyCollection<Entity> affected, bool underground) =>
@@ -128,15 +130,16 @@ internal static partial class DeletionRegression
             return new CaptureSessionResult { Success = true, TicketId = "staged", CapturedCount = affected.Count };
         }
 
-        public void RecordSubmittedBatch(World world, string ticket, int batchSequenceId, IReadOnlyCollection<Entity> submitted)
+        public bool RecordSubmittedBatch(World world, string ticket, int batchSequenceId, IReadOnlyCollection<Entity> submitted)
         {
-            Check(ticket == "staged" && batchSequenceId == 1 && m_Barrier.Writes.Count == 1,
+            Check(ticket == "staged" && batchSequenceId == RecordCount + 1 && m_Barrier.Writes.Count == 1,
                 "The first command is recorded against its capture ticket");
             RecordCount++;
+            return Fault != "record" || RecordCount != 2;
         }
 
         public FinalizeResult FinalizeCapture(World world, string ticket, int unsubmitted, string reason) =>
-            new FinalizeResult { PushedHistory = true, CapturedTotal = Captured.Count };
+            new FinalizeResult { Completed = true, PushedHistory = Fault != "finish" && Fault != "single", CapturedTotal = Captured.Count };
 
         public void NotifyWorldOrLifecycleReset(World world, string ticket, string reason) =>
             throw new InvalidOperationException("The test capture should finalize normally");

@@ -31,7 +31,9 @@ test("the UI has separate metadata and only extends the two tool options hooks",
     const metadata = JSON.parse(readFileSync(path.join(root, "ui/mod.json"), "utf8"));
     assert.equal(metadata.id, "BulkDelete");
     assert.equal(metadata.displayName, "一次删除多个资产（测试版）");
-    assert.equal(metadata.version, "0.1");
+    const manifest = JSON.parse(readFileSync(path.join(root, "mod.json"), "utf8"));
+    assert.match(metadata.version, /^\d+\.\d+\.\d+$/);
+    assert.equal(metadata.version, manifest.version);
     assert.deepEqual(metadata.dependencies, []);
     assert.deepEqual(
         [...entry.matchAll(/moduleRegistry\.extend\(\s*\w+,\s*"(\w+)"/g)].map(([, key]) => key),

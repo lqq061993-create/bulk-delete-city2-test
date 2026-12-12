@@ -16,9 +16,9 @@ namespace BulkDelete
             World world, EntityManager em, string operationId, int selectionRevision,
             IReadOnlyCollection<Entity> plannedSubmitted, IReadOnlyCollection<Entity> plannedAffected, bool underground);
 
-        void RecordSubmittedBatch(World world, string ticketId, int batchSequenceId, IReadOnlyCollection<Entity> submittedEntities);
+        bool RecordSubmittedBatch(World world, string ticketId, int batchSequenceId, IReadOnlyCollection<Entity> submittedEntities);
 
-        FinalizeResult FinalizeCapture(World world, string ticketId, int unsubmittedCount, string endReason);
+        FinalizeResult FinalizeCapture(World world, string ticketId, int batchCount, string endReason);
 
         void NotifyWorldOrLifecycleReset(World world, string ticketId, string reason);
     }

@@ -13,7 +13,7 @@ namespace BulkDelete
     {
         public const string ModName = "BulkDelete";
         public const string DisplayName = "一次删除多个资产（测试版）";
-        public const string ModVersion = "0.1";
+        public const string ModVersion = "0.1.1";
         public const string TargetGameMvid = Compatibility.VerifiedGameMvid;
         public const string TargetGameVersion = Compatibility.VerifiedGameVersion;
 

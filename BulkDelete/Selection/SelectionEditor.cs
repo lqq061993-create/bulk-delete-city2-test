@@ -50,6 +50,11 @@ namespace BulkDelete
                     if (!approvedEdge && !result.ManuallyAdded.Contains(item.Entity) &&
                         !MatchesCurrentGeometry(em, item.Entity, in locked.Shape, in snapshot))
                         continue;
+                    // Approval covers this asset, not every replacement still inside the marquee.
+                    if (item.Category != SelectionCategory.None && locked.Plan?.Submitted.Contains(item.Entity) == true &&
+                        (category != item.Category || item.Prefab != (em.HasComponent<PrefabRef>(item.Entity)
+                            ? em.GetComponentData<PrefabRef>(item.Entity).m_Prefab : Entity.Null)))
+                        result.RequiresIdentityReview = true;
                     AddItem(em, result, item.Entity, category, in snapshot);
                 }
             }
