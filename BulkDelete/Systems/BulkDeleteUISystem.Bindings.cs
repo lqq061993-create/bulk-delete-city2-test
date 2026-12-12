@@ -14,6 +14,8 @@ namespace BulkDelete
         private ValueBinding<int> m_ThresholdBinding;
         private ValueBinding<bool> m_OverThresholdBinding;
         private ValueBinding<string> m_SelectionNoticeBinding;
+        private ValueBinding<bool> m_ModConflict;
+        private ValueBinding<bool> m_FacilityHistory;
         private ValueBinding<string> m_CoverageEstimate;
         private ValueBinding<string> m_DeletionResult;
 
@@ -141,6 +143,8 @@ namespace BulkDelete
             AddBinding(m_CascadeCountBinding = new ValueBinding<int>(Group, "cascadeCount", 0));
             AddBinding(m_ThresholdBinding = new ValueBinding<int>(Group, "threshold", 50));
             AddBinding(m_OverThresholdBinding = new ValueBinding<bool>(Group, "overThreshold", false));
+            AddBinding(m_ModConflict = new ValueBinding<bool>(Group, "modConflict", false));
+            AddBinding(m_FacilityHistory = new ValueBinding<bool>(Group, "facilityHistory", false));
             AddBinding(m_CoverageEstimate = new ValueBinding<string>(Group, "coverageEstimate", string.Empty));
             AddBinding(m_DeletionResult = new ValueBinding<string>(Group, "deletionResult", string.Empty));
             AddBinding(m_SelectionNoticeBinding = new ValueBinding<string>(Group, "selectionNotice", string.Empty));
@@ -484,6 +488,8 @@ namespace BulkDelete
             m_SelectionProtectedBinding.Update(active && m_Tool.SelectionProtected);
             m_HasRetainedSelectionBinding.Update(active && m_Tool.HasRetainedSelection);
             m_InterruptedReviewRequiredBinding.Update(active && m_Tool.InterruptedReviewRequired);
+            m_ModConflict.Update(active && LoadedMods.HasConflict);
+            m_FacilityHistory.Update(active && m_Tool.FacilityRecording);
             m_CoverageEstimate.Update(active && m_Tool.HasPending ? m_Tool.CoverageEstimate : string.Empty);
             m_DeletionResult.Update(active ? m_Tool.DeletionResult : string.Empty);
             m_UndoBusyBinding.Update(undoBusy);

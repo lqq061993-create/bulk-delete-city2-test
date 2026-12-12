@@ -21,6 +21,9 @@ namespace BulkDelete
         private const int RoadFacilityMarkerLimit = 256;
         private readonly HashSet<Entity> m_FacilityUpdated = new HashSet<Entity>();
         private SelectionResult m_FacilityBatch;
+        private FacilityHistory m_PendingFacilityHistory;
+        private FacilityHistory m_ActiveFacilityHistory;
+        internal bool FacilityRecording => m_PendingFacilityHistory?.Enabled == true;
         private int m_FacilityCursor;
         private int m_FacilitySubmitted;
         private int m_FacilitySkipped;
@@ -51,12 +54,13 @@ namespace BulkDelete
             }
 
             var current = RoadFacilities.Revalidate(EntityManager, reviewed, out bool changed);
-            if (changed)
+            if (changed || m_PendingFacilityHistory?.Unchanged != true)
             {
                 SetPending(current, changed: true);
                 return;
             }
 
+            m_ActiveFacilityHistory = m_PendingFacilityHistory;
             SetPending(null);
             m_FacilityBatch = current;
             m_FacilityCursor = 0;
@@ -75,26 +79,50 @@ namespace BulkDelete
                                  m_EscapeGate.TryConsume(frameCount);
             bool blocked = !CanSubmitDeletionNow || HasActiveUndo;
             bool stopped = escapeStopped || blocked;
+            bool historyFailed = false;
             if (!stopped)
             {
-                var buffer = m_DeletionBarrier.CreateCommandBuffer();
-                m_FacilityUpdated.Clear();
+                var edits = new Dictionary<Entity, Upgraded>();
+                var ready = new List<RoadFacilityTarget>();
                 int end = System.Math.Min(m_FacilityCursor + RoadFacilityBatchSize, batch.FacilityTargets.Count);
                 for (; m_FacilityCursor < end; m_FacilityCursor++)
                 {
                     var target = batch.FacilityTargets[m_FacilityCursor];
-                    if (RoadFacilities.TrySubmit(EntityManager, buffer, batch, in target, m_FacilityUpdated))
-                        m_FacilitySubmitted += target.Count;
-                    else
-                        m_FacilitySkipped += target.Count;
+                    if (RoadFacilities.TryPrepare(EntityManager, batch, in target, out var upgrade) &&
+                        !edits.ContainsKey(target.Entity))
+                    {
+                        edits.Add(target.Entity, upgrade);
+                        ready.Add(target);
+                    }
+                    else m_FacilitySkipped += target.Count;
                 }
-                if (m_FacilityCursor < batch.FacilityTargets.Count) return;
+
+                bool accepted = false;
+                try { accepted = m_ActiveFacilityHistory.TryRecord(World, edits); }
+                catch (System.Exception ex)
+                {
+                    AppendStatusLine($"[State: facility-history-failed, Error: {ex.Message}]");
+                }
+                if (accepted)
+                {
+                    var buffer = m_DeletionBarrier.CreateCommandBuffer();
+                    m_FacilityUpdated.Clear();
+                    foreach (var target in ready)
+                    {
+                        RoadFacilities.Submit(EntityManager, buffer, in target, edits[target.Entity], m_FacilityUpdated);
+                        m_FacilitySubmitted += target.Count;
+                    }
+                    if (m_FacilityCursor < batch.FacilityTargets.Count) return;
+                }
+                else historyFailed = true;
             }
 
+            bool recorded = m_ActiveFacilityHistory?.Enabled == true && m_FacilitySubmitted > 0;
+            m_ActiveFacilityHistory = null;
             m_FacilityBatch = null;
             int unprocessed = batch.Count - m_FacilitySubmitted - m_FacilitySkipped;
-            string reason = blocked ? "blocked" : escapeStopped ? "cancelled" : "complete";
-            SelectionNotice = $"facility_result|{reason}|{m_FacilitySubmitted}|{m_FacilitySkipped}|{unprocessed}";
+            string reason = historyFailed ? "history" : blocked ? "blocked" : escapeStopped ? "cancelled" : "complete";
+            SelectionNotice = $"facility_result|{reason}|{m_FacilitySubmitted}|{m_FacilitySkipped}|{unprocessed}|{(recorded ? 1 : 0)}";
             AppendStatusLine($"[State: facility-result, Mode: {batch.FacilityMode}, Reason: {reason}, Submitted: {m_FacilitySubmitted}, Skipped: {m_FacilitySkipped}, Unprocessed: {unprocessed}]");
         }
 

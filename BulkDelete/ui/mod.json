@@ -1,7 +1,7 @@
 {
   "id": "BulkDelete",
   "author": "DaFeiYu × HaJiMi × GPT",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "dependencies": [],
   "displayName": "一次删除多个资产（测试版）"
 }

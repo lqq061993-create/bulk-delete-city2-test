@@ -26,12 +26,17 @@ namespace BulkDelete
     {
         internal Entity Entity;
         internal Entity Prefab;
+        internal FacilityLayout Layout;
+        internal bool HadUpgrade;
+        internal Upgraded Before;
         internal RoadFacilitySite Start;
         internal RoadFacilitySite End;
         internal int Count => (Start.Selected ? 1 : 0) + (End.Selected ? 1 : 0);
 
         internal bool Matches(in RoadFacilityTarget other) =>
             Entity == other.Entity && Prefab == other.Prefab &&
+            Layout != null && Layout.Matches(other.Layout) &&
+            HadUpgrade == other.HadUpgrade && Before.m_Flags.Equals(other.Before.m_Flags) &&
             Start.Node == other.Start.Node && Start.Side == other.Start.Side &&
             End.Node == other.End.Node && End.Side == other.End.Side;
     }
@@ -85,7 +90,7 @@ namespace BulkDelete
         }
 
         private static bool TryResolve(
-            EntityManager em, Entity entity, in MarqueeShapeXZ shape, RoadFacilityMode mode, out RoadFacilityTarget target)
+            EntityManager em, Entity entity, in MarqueeShapeXZ shape, RoadFacilityMode mode, out RoadFacilityTarget target, bool preview = false)
         {
             target = default;
             if (mode == RoadFacilityMode.TrafficLights)
@@ -124,6 +129,13 @@ namespace BulkDelete
                 target.End = end;
             }
 
+            if (!preview)
+            {
+                target.Layout = FacilityLayout.Read(em, entity);
+                if (target.Layout == null) return false;
+                target.HadUpgrade = em.HasComponent<Upgraded>(entity);
+                if (target.HadUpgrade) target.Before = em.GetComponentData<Upgraded>(entity);
+            }
             target.Entity = entity;
             target.Prefab = em.GetComponentData<PrefabRef>(entity).m_Prefab;
             return true;
@@ -202,17 +214,13 @@ namespace BulkDelete
             !em.HasComponent<Owner>(entity) &&
             !IsOutsideConnection(em, entity);
 
-        internal static bool TrySubmit(
-            EntityManager em, EntityCommandBuffer buffer, SelectionResult approved,
-            in RoadFacilityTarget target, HashSet<Entity> updated)
+        internal static bool TryPrepare(
+            EntityManager em, SelectionResult approved, in RoadFacilityTarget target, out Upgraded upgrade)
         {
+            upgrade = default;
             if (!TryResolve(em, target.Entity, in approved.Shape, approved.FacilityMode, out var live) ||
-                !target.Matches(in live))
-                return false;
-
-            var entity = target.Entity;
-            bool hadUpgrade = em.HasComponent<Upgraded>(entity);
-            var upgrade = hadUpgrade ? em.GetComponentData<Upgraded>(entity) : default;
+                !target.Matches(in live)) return false;
+            upgrade = live.Before;
             if (approved.FacilityMode == RoadFacilityMode.TrafficLights)
             {
                 upgrade.m_Flags.m_General = (CompositionFlags.General)RoadFacilityPolicy.WithRemovalOverride(
@@ -228,12 +236,17 @@ namespace BulkDelete
                     upgrade.m_Flags.m_Right = RemoveCrosswalk(upgrade.m_Flags.m_Right);
             }
 
-            if (hadUpgrade) buffer.SetComponent(entity, upgrade);
-            else buffer.AddComponent(entity, upgrade);
-            MarkUpdated(em, buffer, entity, updated);
-            MarkJunctionUpdated(em, buffer, live.Start.Node, updated);
-            MarkJunctionUpdated(em, buffer, live.End.Node, updated);
-            return true;
+            return !upgrade.m_Flags.Equals(live.Before.m_Flags);
+        }
+
+        internal static void Submit(EntityManager em, EntityCommandBuffer buffer, in RoadFacilityTarget target,
+            Upgraded upgrade, HashSet<Entity> updated)
+        {
+            if (target.HadUpgrade) buffer.SetComponent(target.Entity, upgrade);
+            else buffer.AddComponent(target.Entity, upgrade);
+            MarkUpdated(em, buffer, target.Entity, updated);
+            MarkJunctionUpdated(em, buffer, target.Start.Node, updated);
+            MarkJunctionUpdated(em, buffer, target.End.Node, updated);
         }
 
         private static CompositionFlags.Side RemoveCrosswalk(CompositionFlags.Side flags) =>
@@ -283,7 +296,7 @@ namespace BulkDelete
                 if (m_Result.Shape.IntersectsAabb(bounds.m_Bounds.min.x, bounds.m_Bounds.max.x,
                         bounds.m_Bounds.min.z, bounds.m_Bounds.max.z) &&
                     m_Seen.Add(entity) &&
-                    TryResolve(m_EntityManager, entity, in m_Result.Shape, m_Result.FacilityMode, out var target))
+                    TryResolve(m_EntityManager, entity, in m_Result.Shape, m_Result.FacilityMode, out var target, preview: m_PreviewCandidateLimit > 0))
                     AddTarget(m_Result, in target);
             }
         }

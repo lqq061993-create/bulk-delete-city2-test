@@ -160,6 +160,19 @@ test("an interrupted recording stays visible after the submitted selection close
     assert.match(ui.text, /Undo recording was interrupted/);
 });
 
+test("facility history availability and duplicate warnings are visible before submission", () => {
+    const withHistory = fixture({ facilityHistory: true, modConflict: true }, "footer", { roadFacilityMode: 1 });
+    assert.match(withHistory.text, /one undo step/);
+    assert.match(withHistory.text, /duplicate or legacy/i);
+    assert.match(fixture({}, "footer", { roadFacilityMode: 2 }).text, /without undo/i);
+});
+
+test("a stopped facility run reports both saved and unprocessed edits", () => {
+    const ui = fixture({ pending: false, count: 0, selectionNotice: "facility_result|history|12|0|3|1" },
+        "footer", { roadFacilityMode: 2 });
+    assert.match(ui.text, /Recording changed or failed.*3 unprocessed.*Submitted changes recorded/);
+});
+
 test("bridge activity disables pending, partial, and important confirmations", () => {
     for (const [values, component, label] of [
         [{}, "footer", "Confirm deletion"],

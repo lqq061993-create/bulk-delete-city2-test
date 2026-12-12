@@ -78,13 +78,16 @@ function renderSelectionNotice(
         return <div className={styles.infoHintBanner}><span>{t("BulkDelete.RoadFacilityRunning", "Applying junction changes. Press Esc to stop.")}</span></div>;
     }
     if (notice.startsWith("facility_result|")) {
-        const [, reason, submitted, skipped, pending] = notice.split("|");
+        const [, reason, submitted, skipped, pending, recorded] = notice.split("|");
         const summary = t("BulkDelete.RoadFacilityResult", "Submitted {0}. Skipped {1} invalid targets. {2} unprocessed.")
             .replace("{0}", submitted).replace("{1}", skipped).replace("{2}", pending);
-        const status = reason === "blocked"
+        const status = reason === "history"
+            ? t("BulkDelete.FacilityHistoryLost", "Recording changed or failed. Remaining changes stopped. Review the selection again.")
+            : reason === "blocked"
             ? t("BulkDelete.RoadFacilityBlocked", "Stopped by the compatibility check.")
             : reason === "cancelled" ? t("BulkDelete.RoadFacilityCancelled", "Stopped by the player.") : "";
-        return <div className={styles.infoHintBanner}><span>{status ? `${status} ${summary}` : summary}</span></div>;
+        return <div className={styles.infoHintBanner}><span>{status ? `${status} ${summary}` : summary}
+            {recorded === "1" && " " + t("BulkDelete.FacilitySaved", "Submitted changes recorded.")}</span></div>;
     }
     if (notice === "rectangle_too_small") {
         return <div className={styles.infoHintBanner}>{t("BulkDelete.RectangleTooSmall", "Drag a wider rectangle on the map.")}</div>;
@@ -419,6 +422,11 @@ export function MarqueeFooter(props: {
                         </div>
                     </div>
                 )}
+                {sel.modConflict && (
+                    <div className={styles.importantWarnBanner} role="alert">
+                        {t("BulkDelete.ModConflict", "A duplicate or legacy mod is loaded. Keep one copy and disable the old bundled version.")}
+                    </div>
+                )}
                 {!hasPending && !isDrafting && sel.deletionResult && !editingRoadFacilities && (
                     <div className={history === "unknown" || failure !== "none" || Number(review) > 0
                         ? styles.importantWarnBanner : styles.infoHintBanner} role="status">
@@ -649,7 +657,9 @@ export function MarqueeFooter(props: {
                         )}
                         {editingRoadFacilities && (
                             <div className={styles.infoHintBanner}>
-                                <span>{t("BulkDelete.RoadFacilityConfirmHint", "This changes road settings. Use Road Services to restore the feature.")}</span>
+                                <span>{sel.facilityHistory
+                                    ? t("BulkDelete.FacilityHistory", "Submitted changes will share one undo step.")
+                                    : t("BulkDelete.RoadFacilityConfirmHint", "Changes will be made without undo. Use Road Services to restore the feature.")}</span>
                             </div>
                         )}
                         {showConfirmation && (

@@ -212,6 +212,7 @@ namespace BulkDelete
         public void ClearPending()
         {
             m_FacilityBatch = null;
+            m_ActiveFacilityHistory = null;
             bool wasRunning = m_Demolition.IsRunning;
             m_Demolition.PauseDeletion("stopped");
             ResetLiveSelectionPreview();
@@ -234,6 +235,7 @@ namespace BulkDelete
             m_PreviewHadHost = false;
             CoverageEstimate = string.Empty;
             m_PendingResult = result;
+            m_PendingFacilityHistory = result?.FacilityTargets == null ? null : new FacilityHistory();
             m_Revisions.ChangeSelection();
             m_CachedImpactReport = string.Empty;
             m_CachedImpactRevision = -1;

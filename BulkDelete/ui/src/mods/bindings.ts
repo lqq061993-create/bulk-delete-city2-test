@@ -113,6 +113,8 @@ export const impactCalculating$ = bindValue<boolean>(GROUP, "impactCalculating",
 
 export const undoBusy$ = bindValue<boolean>(GROUP, "undoBusy", false);
 export const undoCaptureAvailable$ = bindValue<boolean>(GROUP, "undoCaptureAvailable", false);
+export const modConflict$ = bindValue<boolean>(GROUP, "modConflict", false);
+export const facilityHistory$ = bindValue<boolean>(GROUP, "facilityHistory", false);
 export const coverageEstimate$ = bindValue<string>(GROUP, "coverageEstimate", "");
 export const deletionResult$ = bindValue<string>(GROUP, "deletionResult", "");
 export const partialUndoRequired$ = bindValue<boolean>(GROUP, "partialUndoRequired", false);
@@ -396,6 +398,8 @@ export function useMarqueeCardState() {
         compatTier: useValue(compatTier$),
         compatCanSubmit: useValue(compatCanSubmit$),
         undoBusy: useValue(undoBusy$),
+        modConflict: useValue(modConflict$),
+        facilityHistory: useValue(facilityHistory$),
         coverageEstimate: useValue(coverageEstimate$),
         deletionResult: useValue(deletionResult$),
         partialUndo: {
