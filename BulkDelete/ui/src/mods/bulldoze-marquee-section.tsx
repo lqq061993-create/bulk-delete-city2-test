@@ -24,7 +24,6 @@ import {
     countTrees$,
     gameStyle$,
     importantModalOpen$,
-    optPanelGlow$,
     roadFacilitiesBusy$,
     roadFacilityMode$,
     saveCustomPreset,
@@ -51,7 +50,6 @@ import {
     CONFIRM_ICON,
     FilterCountBadge,
     GLOW_ICON,
-    hslToRgbaCss,
     ICON_AREAS,
     ICON_BUILDINGS,
     ICON_COMMERCIAL,
@@ -78,6 +76,20 @@ import {
 } from "./marquee-shared";
 import { vanillaRefs } from "./vanilla-refs";
 import styles from "./bulldoze-marquee-section.module.scss";
+
+import residentialMark from "./mark-residential.svg";
+import commercialMark from "./mark-commercial.svg";
+import industrialMark from "./mark-industrial.svg";
+import officeMark from "./mark-office.svg";
+import buildingsMark from "./mark-buildings.svg";
+import networksMark from "./mark-networks.svg";
+import treesMark from "./mark-trees.svg";
+import propsMark from "./mark-props.svg";
+import decalsMark from "./mark-decals.svg";
+import areasMark from "./mark-areas.svg";
+import movingMark from "./mark-moving.svg";
+
+const marks = { residential: residentialMark, commercial: commercialMark, industrial: industrialMark, office: officeMark, buildings: buildingsMark, networks: networksMark, trees: treesMark, props: propsMark, decals: decalsMark, areas: areasMark, moving: movingMark };
 
 export const ALL_PRELOAD_ICONS: string[] = [
     MARQUEE_ICON,
@@ -236,6 +248,29 @@ export function BulldozeMarqueeSection({ gameStyle }: { gameStyle: boolean }): J
         { key: "moving", labelId: "BulkDelete.FilterMoving", fallback: "Vehicles", descId: "BulkDelete.DescMoving", descFallback: "Include moving or parked vehicles, citizens, and animals inside the box.", icon: ICON_MOVING, enabled: state.filters.moving, countBinding: countMoving$ },
     ];
 
+    const filterActions = (
+        <React.Fragment>
+            <ModeToolButton
+                selected={allEnabled}
+                disabled={editingRoadFacilities}
+                captionIcon={gameStyle ? undefined : STAR_ALL_ICON}
+                src={STAR_ALL_ICON}
+                tooltipTitle={t("BulkDelete.SelectAllBtn", "All")}
+                tooltipDesc={t("BulkDelete.DescSelectAll", "Toggle all target asset categories on or restore defaults.")}
+                onSelect={() => setAllFilters(!allEnabled)}
+            />
+            <ModeToolButton
+                selected={noneEnabled}
+                disabled={editingRoadFacilities}
+                captionIcon={gameStyle ? undefined : CLEAR_FILTERS_ICON}
+                src={CLEAR_FILTERS_ICON}
+                tooltipTitle={t("BulkDelete.ClearAllFiltersBtn", "Clear All")}
+                tooltipDesc={t("BulkDelete.DescClearAllFilters", "Disable all building zone and asset category filters so you can pick a single category cleanly.")}
+                onSelect={clearAllFilters}
+            />
+        </React.Fragment>
+    );
+
     const netTypesAccessory = (
         <Tooltip
             tooltip={renderRichTooltip(
@@ -293,7 +328,9 @@ export function BulldozeMarqueeSection({ gameStyle }: { gameStyle: boolean }): J
                             <ModeToolButton
                                 key={spec.key}
                                 selected={spec.enabled}
+                                disabled={editingRoadFacilities}
                                 src={spec.icon}
+                                captionIcon={gameStyle ? undefined : marks[spec.key]}
                                 tooltipTitle={t(spec.labelId, spec.fallback)}
                                 tooltipDesc={`${t(spec.descId, spec.descFallback)} (${t("BulkDelete.SoloCategoryHint", "Alt+Click: Solo this category")})`}
                                 onSelect={(e?: any) => handleCategoryClick(spec.key, spec.enabled, e)}
@@ -311,30 +348,18 @@ export function BulldozeMarqueeSection({ gameStyle }: { gameStyle: boolean }): J
 
                     <SectionWrapper
                         title={t("BulkDelete.FiltersLabel", "Assets")}
-                        headerAccessory={netTypesAccessory}
+                        headerAccessory={gameStyle ? netTypesAccessory : (
+                            <div className={styles.filterActions}>{filterActions}{netTypesAccessory}</div>
+                        )}
                     >
-                        <ModeToolButton
-                            selected={allEnabled}
-                            disabled={editingRoadFacilities}
-                            src={STAR_ALL_ICON}
-                            tooltipTitle={t("BulkDelete.SelectAllBtn", "All")}
-                            tooltipDesc={t("BulkDelete.DescSelectAll", "Toggle all target asset categories on or restore defaults.")}
-                            onSelect={() => setAllFilters(!allEnabled)}
-                        />
-                        <ModeToolButton
-                            selected={noneEnabled}
-                            disabled={editingRoadFacilities}
-                            src={CLEAR_FILTERS_ICON}
-                            tooltipTitle={t("BulkDelete.ClearAllFiltersBtn", "Clear All")}
-                            tooltipDesc={t("BulkDelete.DescClearAllFilters", "Disable all building zone and asset category filters so you can pick a single category cleanly.")}
-                            onSelect={clearAllFilters}
-                        />
+                        {gameStyle && filterActions}
                         {assetSpecs.map((spec) => (
                             <ModeToolButton
                                 key={spec.key}
                                 selected={spec.enabled}
                                 disabled={editingRoadFacilities}
                                 src={spec.icon}
+                                captionIcon={gameStyle ? undefined : marks[spec.key]}
                                 tooltipTitle={t(spec.labelId, spec.fallback)}
                                 tooltipDesc={`${t(spec.descId, spec.descFallback)} (${t("BulkDelete.SoloCategoryHint", "Alt+Click: Solo this category")})`}
                                 onSelect={(e?: any) => handleCategoryClick(spec.key, spec.enabled, e)}
@@ -531,8 +556,8 @@ export function BulldozeMarqueeSection({ gameStyle }: { gameStyle: boolean }): J
                             <ModeToolButton
                                 selected={state.options.panelGlow}
                                 src={GLOW_ICON}
-                                tooltipTitle={t("BulkDelete.OptionPanelGlow", "Prism Glow")}
-                                tooltipDesc={t("BulkDelete.DescPanelGlow", "Toggle the multi-color gradient breathing glow across the panel and border (off by default).")}
+                                tooltipTitle={t("BulkDelete.OptionPanelGlow", "Edge light")}
+                                tooltipDesc={t("BulkDelete.DescPanelGlow", "Highlight the panel edge in the classic style.")}
                                 onSelect={() => setOption("panelGlow", !state.options.panelGlow)}
                             />
                         )}
@@ -602,11 +627,6 @@ export function extendToolOptionsVisible(baseHook: () => boolean): () => boolean
     };
 }
 
-// Smooth full-spectrum multi-color breathing glow (continuous 360-degree rainbow + sinusoidal pulse)
-function wrapHueDeg(deg: number): number {
-    return ((deg % 360) + 360) % 360;
-}
-
 const MemoBulldozeMarqueeSection = React.memo(BulldozeMarqueeSection);
 
 export function extendMouseToolOptions(Component: React.ComponentType<any>): (props: any) => JSX.Element {
@@ -616,101 +636,9 @@ export function extendMouseToolOptions(Component: React.ComponentType<any>): (pr
         const canUse = useValue(canUse$);
         const active = useValue(active$);
         const gameStyle = useValue(gameStyle$);
-        const glowEnabled = useValue(optPanelGlow$);
-        const panelGlow = glowEnabled && !gameStyle;
         const activeTool = useValue(tool.activeTool$);
         const id = activeTool ? activeTool.id : "";
         const isBulkToolContext = canUse && (active || id === tool.BULLDOZE_TOOL || id === "Marquee Delete");
-
-        const stackRef = React.useRef<HTMLDivElement | null>(null);
-        const topRibbonRef = React.useRef<HTMLDivElement | null>(null);
-        const bottomRibbonRef = React.useRef<HTMLDivElement | null>(null);
-        const animRef = React.useRef({ huePhase: 0, breathPhase: 0 });
-
-        React.useEffect(() => {
-            const stackEl = stackRef.current;
-            const topEl = topRibbonRef.current;
-            const botEl = bottomRibbonRef.current;
-            if (!isBulkToolContext || !panelGlow) {
-                if (stackEl) {
-                    stackEl.style.borderTopColor = "";
-                    stackEl.style.borderRightColor = "";
-                    stackEl.style.borderBottomColor = "";
-                    stackEl.style.borderLeftColor = "";
-                    stackEl.style.backgroundImage = "";
-                    stackEl.style.boxShadow = "";
-                }
-                if (topEl) {
-                    topEl.style.backgroundImage = "";
-                    topEl.style.boxShadow = "";
-                    topEl.style.opacity = "";
-                }
-                if (botEl) {
-                    botEl.style.backgroundImage = "";
-                    botEl.style.boxShadow = "";
-                    botEl.style.opacity = "";
-                }
-                return;
-            }
-
-            const applyFrame = () => {
-                const { huePhase, breathPhase } = animRef.current;
-                // Smooth breathing wave 0..1..0 (~3.6s full breath cycle)
-                const breath = 0.5 - 0.5 * Math.cos((breathPhase * Math.PI) / 180);
-
-                // Six evenly spaced hues covering the full rainbow spectrum at all times
-                const h0 = wrapHueDeg(huePhase);
-                const h1 = wrapHueDeg(huePhase + 60);
-                const h2 = wrapHueDeg(huePhase + 120);
-                const h3 = wrapHueDeg(huePhase + 180);
-                const h4 = wrapHueDeg(huePhase + 240);
-                const h5 = wrapHueDeg(huePhase + 300);
-
-                const borderL = 64 + breath * 12;
-                const borderA = 0.68 + breath * 0.30;
-                const bgA = 0.13 + breath * 0.17;
-                const outer1R = (12 + breath * 15).toFixed(1);
-                const outer2R = (24 + breath * 26).toFixed(1);
-                const insetR = (14 + breath * 14).toFixed(1);
-                const outer1A = 0.24 + breath * 0.44;
-                const outer2A = 0.14 + breath * 0.28;
-                const insetA = 0.10 + breath * 0.20;
-
-                if (stackEl) {
-                    stackEl.style.borderTopColor = hslToRgbaCss(h0, 96, borderL, borderA);
-                    stackEl.style.borderRightColor = hslToRgbaCss(h1, 94, borderL, borderA);
-                    stackEl.style.borderBottomColor = hslToRgbaCss(h3, 94, borderL, borderA);
-                    stackEl.style.borderLeftColor = hslToRgbaCss(h4, 96, borderL, borderA);
-                    stackEl.style.backgroundImage = `linear-gradient(135deg, ${hslToRgbaCss(h0, 92, 64, bgA)} 0%, ${hslToRgbaCss(h1, 90, 64, bgA * 0.92)} 25%, ${hslToRgbaCss(h2, 88, 62, bgA * 0.88)} 50%, ${hslToRgbaCss(h3, 92, 64, bgA * 0.92)} 75%, ${hslToRgbaCss(h5, 92, 64, bgA)} 100%)`;
-                    stackEl.style.boxShadow = `0 0 ${outer1R}rem ${hslToRgbaCss(h0, 96, 66, outer1A)}, 0 0 ${outer2R}rem ${hslToRgbaCss(h3, 94, 66, outer2A)}, inset 0 0 ${insetR}rem ${hslToRgbaCss(h2, 92, 70, insetA)}`;
-                }
-
-                const ribbonAlpha = 0.78 + breath * 0.22;
-                const ribbonBg = `linear-gradient(90deg, ${hslToRgbaCss(h0, 98, 66, ribbonAlpha)} 0%, ${hslToRgbaCss(h1, 96, 66, ribbonAlpha)} 20%, ${hslToRgbaCss(h2, 94, 64, ribbonAlpha)} 40%, ${hslToRgbaCss(h3, 96, 66, ribbonAlpha)} 60%, ${hslToRgbaCss(h4, 96, 68, ribbonAlpha)} 80%, ${hslToRgbaCss(h5, 98, 66, ribbonAlpha)} 100%)`;
-                const ribbonShadowR = (7 + breath * 13).toFixed(1);
-                const ribbonShadowA = 0.36 + breath * 0.48;
-                const ribbonShadow = `0 0 ${ribbonShadowR}rem ${hslToRgbaCss(h1, 96, 68, ribbonShadowA)}`;
-                const ribbonOpacity = (0.72 + breath * 0.28).toFixed(3);
-                if (topEl) {
-                    topEl.style.backgroundImage = ribbonBg;
-                    topEl.style.boxShadow = ribbonShadow;
-                    topEl.style.opacity = ribbonOpacity;
-                }
-                if (botEl) {
-                    botEl.style.backgroundImage = ribbonBg;
-                    botEl.style.boxShadow = ribbonShadow;
-                    botEl.style.opacity = ribbonOpacity;
-                }
-            };
-
-            applyFrame();
-            const timer = window.setInterval(() => {
-                animRef.current.huePhase = (animRef.current.huePhase + 2.2) % 360;
-                animRef.current.breathPhase = (animRef.current.breathPhase + 4.5) % 360;
-                applyFrame();
-            }, 45);
-            return () => window.clearInterval(timer);
-        }, [isBulkToolContext, panelGlow]);
 
         if (!isBulkToolContext) {
             return <Component {...props} />;
@@ -718,19 +646,15 @@ export function extendMouseToolOptions(Component: React.ComponentType<any>): (pr
 
         return (
             <div
-                ref={stackRef}
-                className={panelGlow ? styles.toolOptionsStackGlow :
-                    `${styles.toolOptionsStack}${gameStyle ? ` ${styles.gameStyle}` : ""}`}
+                className={`${styles.toolOptionsStack}${gameStyle ? ` ${styles.gameStyle}` : ""}`}
             >
-                {panelGlow && <div ref={topRibbonRef} className={styles.geminiTopGlow} />}
                 <div
-                    className={panelGlow ? styles.originalToolOptionsGlow : styles.originalToolOptions}
+                    className={styles.originalToolOptions}
                     onWheel={(event) => event.stopPropagation()}
                 >
                     <MemoOriginalOptions {...props} />
                 </div>
                 <MemoBulldozeMarqueeSection gameStyle={gameStyle} />
-                {panelGlow && <div ref={bottomRibbonRef} className={styles.geminiBottomGlow} />}
             </div>
         );
     };

@@ -53,8 +53,8 @@ namespace BulkDelete
                 { m_Settings.GetOptionLabelLocaleID(nameof(Settings.PlaySounds)), "Sound Effects" },
                 { m_Settings.GetOptionDescLocaleID(nameof(Settings.PlaySounds)), "Play standard bulldoze and UI sound feedback when deleting targets." },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(Settings.EnablePanelGlow)), "Panel Rainbow Breathing Glow" },
-                { m_Settings.GetOptionDescLocaleID(nameof(Settings.EnablePanelGlow)), "Enable a multi-color gradient breathing glow across the tool panel and border (off by default)." },
+                { m_Settings.GetOptionLabelLocaleID(nameof(Settings.EnablePanelGlow)), "Panel edge light" },
+                { m_Settings.GetOptionDescLocaleID(nameof(Settings.EnablePanelGlow)), "Highlight the panel edge in the classic style (off by default)." },
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(Settings.OverlayDetail)), "Overlay Detail Level" },
                 { m_Settings.GetOptionDescLocaleID(nameof(Settings.OverlayDetail)), "Set overlay rendering quality: Minimal (boundary & count only, zero interior primitives), Standard (compact building blocks & budget 800, recommended), or Detailed (full graphics & custom budget)." },
@@ -274,8 +274,8 @@ namespace BulkDelete
                 { "BulkDelete.OptionConfirm", "Confirm" },
                 { "BulkDelete.OptionSkipReview", "Skip Review" },
                 { "BulkDelete.DescSkipReview", "Skip mid-batch target-change re-review pauses and execute batch demolition directly (map tiles, districts, and outside connections remain protected)." },
-                { "BulkDelete.OptionPanelGlow", "Prism Glow" },
-                { "BulkDelete.DescPanelGlow", "Toggle the multi-color gradient breathing glow across the panel and border (off by default)." },
+                { "BulkDelete.OptionPanelGlow", "Edge light" },
+                { "BulkDelete.DescPanelGlow", "Highlight the panel edge in the classic style (off by default)." },
                 { "BulkDelete.OptionCameraAlign", "Cam Align" },
                 { "BulkDelete.OptionProtectOutside", "Safe Edge" },
                 { "BulkDelete.SelectedLabel", "Selected" },

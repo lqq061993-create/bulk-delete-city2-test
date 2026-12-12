@@ -26,6 +26,13 @@ import {
 import { vanillaRefs } from "./vanilla-refs";
 import styles from "./bulldoze-marquee-section.module.scss";
 
+import rectMark from "./mark-rect.svg";
+import polygonMark from "./mark-polygon.svg";
+import strokeMark from "./mark-stroke.svg";
+import brushMark from "./mark-brush.svg";
+
+const modeIcons = [rectMark, polygonMark, strokeMark, brushMark];
+
 export type PanelTabId = "targets" | "presets" | "options";
 
 export interface MarqueeHeaderProps {
@@ -183,6 +190,7 @@ export function MarqueeHeader(props: MarqueeHeaderProps): JSX.Element {
                                         }
                                         onSelect={() => setSelectionMode(item.mode)}
                                     >
+                                        {!gameStyle && <img src={modeIcons[item.mode]} className={styles.modeIcon} alt="" />}
                                         {t(item.labelId, item.fallback)}
                                     </Button>
                                 </Tooltip>

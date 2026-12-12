@@ -54,29 +54,6 @@ export const ICON_DECALS = "Media/Game/Icons/PropsDecals.svg";
 export const ICON_AREAS = "Media/Game/Icons/SurfaceAreaTool.svg";
 export const ICON_MOVING = "Media/Game/Icons/GenericVehicle.svg";
 
-/** Cohtml-safe HSL to rgba(...) converter (avoids hsl() quirks in Cohtml CSS engine). */
-export function hslToRgbaCss(hDeg: number, sPct: number, lPct: number, alpha = 1): string {
-    const h = ((hDeg % 360) + 360) % 360;
-    const s = Math.max(0, Math.min(100, sPct)) / 100;
-    const l = Math.max(0, Math.min(100, lPct)) / 100;
-    const c = (1 - Math.abs(2 * l - 1)) * s;
-    const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
-    const m = l - c / 2;
-    let r = 0;
-    let g = 0;
-    let b = 0;
-    if (h < 60) { r = c; g = x; }
-    else if (h < 120) { r = x; g = c; }
-    else if (h < 180) { g = c; b = x; }
-    else if (h < 240) { g = x; b = c; }
-    else if (h < 300) { r = x; b = c; }
-    else { r = c; b = x; }
-    const R = Math.round((r + m) * 255);
-    const G = Math.round((g + m) * 255);
-    const B = Math.round((b + m) * 255);
-    return alpha >= 0.999 ? `rgb(${R}, ${G}, ${B})` : `rgba(${R}, ${G}, ${B}, ${alpha.toFixed(3)})`;
-}
-
 export interface ZoneFilterSpec {
     key: "residential" | "commercial" | "industrial" | "office" | "buildings";
     labelId: string;
@@ -142,6 +119,7 @@ export function ModeToolButton(props: {
     src: string;
     tooltipTitle: string;
     tooltipDesc: string;
+    captionIcon?: string;
     onSelect: (e?: any) => void;
     children?: React.ReactNode;
 }): JSX.Element {
@@ -158,6 +136,20 @@ export function ModeToolButton(props: {
             props.onSelect(e);
         }
     };
+
+    if (props.captionIcon) {
+        return (
+            <Tooltip tooltip={tooltipNode} delayTime={0}>
+                <Button variant="flat" disabled={props.disabled} selected={props.selected}
+                    focusKey={focusDisabledKey} onSelect={handleSelect}
+                    className={`${styles.filterTile} ${props.selected ? styles.filterTileOn : ""}`}>
+                    <img src={props.captionIcon} className={styles.filterIcon} alt="" />
+                    <span className={styles.filterName}>{props.tooltipTitle}</span>
+                    {props.children}
+                </Button>
+            </Tooltip>
+        );
+    }
 
     if (VanillaToolButton) {
         return (

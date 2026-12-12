@@ -66,6 +66,8 @@ function fixture(initialValues, componentName, props = {}) {
 
     const [component, file] = componentName === "modal"
         ? ["ImportantConfirmModal", "important-confirm-modal.tsx"]
+        : componentName === "tile"
+        ? ["ModeToolButton", "marquee-shared.tsx"]
         : componentName === "header"
         ? ["MarqueeHeader", "marquee-header.tsx"]
         : ["MarqueeFooter", "marquee-footer.tsx"];
@@ -85,7 +87,8 @@ function fixture(initialValues, componentName, props = {}) {
             text.push(node);
         } else if (React.isValidElement(node)) {
             if (node.type === Button) {
-                buttons.push({ ...node.props, text: React.Children.toArray(node.props.children).join("") });
+                buttons.push({ ...node.props, text: React.Children.toArray(node.props.children)
+                    .filter(child => typeof child === "string" || typeof child === "number").join("") });
             }
             visit(node.props.children);
         }
@@ -252,6 +255,23 @@ test("the toolbar can switch styles in either direction without changing the sel
         assert.equal(ui.button("Brush")?.selected, true);
         (gameStyle ? classic : nativeStyle).onSelect();
         assert.deepEqual(ui.calls, [["setGameStyle", !gameStyle]]);
+    }
+});
+
+test("labeled filter buttons preserve Alt-click and block input when disabled", () => {
+    for (const disabled of [true, false]) {
+        const calls = [];
+        const ui = fixture({}, "tile", {
+            selected: true, disabled, captionIcon: "tree.svg",
+            tooltipTitle: "Trees", tooltipDesc: "Filter trees",
+            onSelect: event => calls.push(event.altKey),
+        });
+        const button = ui.button("");
+        assert.equal(button.selected, true);
+        assert.equal(button.disabled, disabled);
+        assert.match(ui.text, /Trees/);
+        button.onSelect({ altKey: true });
+        assert.deepEqual(calls, disabled ? [] : [true]);
     }
 });
 

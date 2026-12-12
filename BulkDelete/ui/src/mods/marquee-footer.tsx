@@ -379,7 +379,7 @@ export function MarqueeFooter(props: {
         : t("BulkDelete.HintCompactIdle", "LMB Drag • RMB Exit");
 
     const footerContent = (
-        <div className={styles.panelFooter}>
+        <div className={styles.panelFooter} onWheel={(event) => event.stopPropagation()}>
             <div className={styles.activeFooter}>
                 {sel.undoBusy && !modalOpen && (
                     <div className={styles.importantWarnBanner} role="status">

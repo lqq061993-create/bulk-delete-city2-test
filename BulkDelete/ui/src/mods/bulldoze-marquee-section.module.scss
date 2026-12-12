@@ -1,37 +1,30 @@
 @use "game-panel";
 
 // Cohtml-safe design tokens (no CSS `gap`, explicit border longhand properties only)
-$surface-base: rgba(14, 20, 30, 0.94);
-$surface-card: rgba(22, 31, 46, 0.88);
-$surface-elevated: rgba(32, 45, 66, 0.94);
-$surface-inset: rgba(10, 15, 24, 0.84);
-
-$border-subtle: rgba(148, 178, 218, 0.18);
-$border-strong: rgba(148, 178, 218, 0.36);
-
-$text-primary: #f4f8ff;
-$text-secondary: rgba(214, 226, 244, 0.90);
-$text-muted: rgba(176, 198, 226, 0.76);
-
-$accent-info: #38bdf8;
-$accent-info-bg: rgba(24, 118, 186, 0.24);
-$accent-info-border: rgba(96, 198, 255, 0.62);
-
-$accent-success: #34d399;
-$accent-success-bg: rgba(16, 108, 92, 0.34);
-$accent-success-border: rgba(74, 232, 184, 0.72);
-
-$accent-warning: #fbbf24;
-$accent-warning-bg: rgba(196, 124, 16, 0.24);
-$accent-warning-border: rgba(251, 191, 36, 0.78);
-
-$accent-danger: #f87171;
-$accent-danger-bg: rgba(208, 48, 38, 0.92);
-$accent-danger-border: rgba(255, 160, 148, 0.88);
-
-$radius-sm: 4rem;
-$radius-md: 6rem;
-$radius-lg: 8rem;
+$surface-base: rgba(15, 30, 44, .98);
+$surface-card: #192d3e;
+$surface-elevated: #243c50;
+$surface-inset: #102130;
+$border-subtle: rgba(157, 202, 224, .19);
+$border-strong: rgba(157, 202, 224, .36);
+$text-primary: #f0f8ff;
+$text-secondary: #c0d6e6;
+$text-muted: #9bb5c9;
+$accent-info: #77e6d3;
+$accent-info-bg: #183943;
+$accent-info-border: #387876;
+$accent-success: #77e6d3;
+$accent-success-bg: #174146;
+$accent-success-border: #459a96;
+$accent-warning: #ffcd85;
+$accent-warning-bg: #41352a;
+$accent-warning-border: #aa7845;
+$accent-danger: #ffaca6;
+$accent-danger-bg: #b03d46;
+$accent-danger-border: #d36269;
+$radius-sm: 5rem;
+$radius-md: 7rem;
+$radius-lg: 11rem;
 
 $btn-sm: 24rem;
 $btn-md: 28rem;
@@ -70,16 +63,16 @@ $btn-lg: 34rem;
 .countBadge {
     position: absolute;
     top: -3rem;
-    right: -3rem;
+    right: -2rem;
     min-width: 14rem;
     height: 13rem;
     padding: 0 3rem;
     border-radius: 6rem;
-    background-color: rgba(228, 58, 45, 0.96);
+    background-color: #84e1d0;
     border-width: 1rem;
     border-style: solid;
-    border-color: rgba(255, 218, 210, 0.92);
-    color: #ffffff;
+    border-color: #162f40;
+    color: #112538;
     font-size: 9rem;
     font-weight: 700;
     line-height: 1;
@@ -99,65 +92,13 @@ $btn-lg: 34rem;
     min-width: 0;
 }
 
-.toolOptionsStackGlow {
-    display: flex;
-    flex-direction: column;
-    max-height: 62vh;
-    min-width: 0;
-    border-radius: 10rem;
-    overflow: hidden;
-    background-color: rgba(14, 20, 34, 0.56);
-    background-image: linear-gradient(
-        135deg,
-        rgba(255, 102, 136, 0.24) 0%,
-        rgba(255, 204, 92, 0.22) 25%,
-        rgba(84, 240, 148, 0.20) 50%,
-        rgba(86, 198, 255, 0.22) 75%,
-        rgba(196, 114, 255, 0.24) 100%
-    );
-    border-width: 2.5rem;
-    border-style: solid;
-    border-top-color: rgba(255, 116, 148, 0.90);
-    border-right-color: rgba(255, 214, 102, 0.90);
-    border-bottom-color: rgba(96, 238, 178, 0.90);
-    border-left-color: rgba(164, 134, 255, 0.90);
-    box-shadow: 0 0 20rem rgba(255, 128, 180, 0.42), 0 0 38rem rgba(96, 212, 255, 0.30), inset 0 0 22rem rgba(180, 232, 255, 0.20);
-}
-
 .originalToolOptions {
     flex: 0 0 auto;
     max-height: 20vh;
     overflow-y: auto;
 }
 
-.originalToolOptionsGlow {
-    flex: 0 0 auto;
-    max-height: 20vh;
-    overflow-y: auto;
-    background-color: rgba(16, 24, 40, 0.42);
-    background-image: linear-gradient(
-        180deg,
-        rgba(148, 196, 255, 0.16) 0%,
-        rgba(192, 162, 255, 0.10) 100%
-    );
-    border-bottom-width: 1rem;
-    border-bottom-style: solid;
-    border-bottom-color: rgba(186, 206, 255, 0.32);
-}
-
-.marqueePanel {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    min-height: 0;
-    flex: 0 1 auto;
-    overflow: hidden;
-    background-color: rgba(14, 20, 30, 0.46);
-    border-top-width: 1rem;
-    border-top-style: solid;
-    border-top-color: $border-subtle;
-}
-
+.marqueePanel,
 .marqueePanelGlow {
     display: flex;
     flex-direction: column;
@@ -165,57 +106,100 @@ $btn-lg: 34rem;
     min-height: 0;
     flex: 0 1 auto;
     overflow: hidden;
-    background-color: rgba(14, 20, 34, 0.34);
-    background-image: linear-gradient(
-        160deg,
-        rgba(255, 118, 156, 0.11) 0%,
-        rgba(255, 212, 108, 0.09) 28%,
-        rgba(92, 236, 168, 0.09) 56%,
-        rgba(98, 196, 255, 0.11) 80%,
-        rgba(198, 126, 255, 0.11) 100%
-    );
+    background-color: $surface-base;
+    border-width: 1rem;
+    border-style: solid;
+    border-color: $border-strong;
+    border-radius: $radius-lg;
+    box-shadow: 0 8rem 24rem rgba(3, 12, 23, .46);
 }
 
-.geminiTopGlow {
-    width: 100%;
-    height: 4rem;
-    flex-shrink: 0;
-    background-color: #93c5fd;
-    background-image: linear-gradient(
-        90deg,
-        rgba(255, 104, 138, 0.98) 0%,
-        rgba(255, 202, 88, 0.98) 20%,
-        rgba(86, 238, 152, 0.98) 42%,
-        rgba(78, 206, 255, 0.98) 64%,
-        rgba(164, 124, 255, 0.98) 84%,
-        rgba(255, 114, 192, 0.98) 100%
-    );
-    box-shadow: 0 1rem 14rem rgba(124, 210, 255, 0.72);
+.marqueePanelGlow {
+    border-color: $accent-info;
+    box-shadow: 0 0 14rem rgba(78, 215, 200, .32), 0 6rem 18rem rgba(3, 12, 23, .48);
 }
 
-.geminiBottomGlow {
-    width: 100%;
-    height: 3rem;
-    flex-shrink: 0;
-    background-color: #c4b5fd;
-    background-image: linear-gradient(
-        90deg,
-        rgba(255, 114, 192, 0.96) 0%,
-        rgba(164, 124, 255, 0.98) 22%,
-        rgba(78, 206, 255, 0.98) 46%,
-        rgba(86, 238, 152, 0.98) 68%,
-        rgba(255, 202, 88, 0.98) 86%,
-        rgba(255, 104, 138, 0.96) 100%
-    );
-    box-shadow: 0 -1rem 12rem rgba(180, 160, 255, 0.62);
+.filterTile {
+    flex: 1 1 46rem;
+    min-width: 0;
+    min-height: 48rem;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 2rem 6rem;
+    background-color: $surface-card;
+    background-image: none;
+    border-width: 1rem;
+    border-style: solid;
+    border-color: $border-subtle;
+    border-radius: $radius-md;
+    color: $text-muted;
+    cursor: pointer;
+}
+.filterIcon {
+    width: 19rem;
+    height: 19rem;
+    opacity: .65;
+    pointer-events: none;
+}
+.filterName {
+    margin-top: 2rem;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 10.5rem;
+    font-weight: 500;
+    text-align: center;
+    pointer-events: none;
+}
+.filterTileOn {
+    background-color: $accent-info-bg;
+    border-color: $accent-info-border;
+    color: #c2f3ed;
+    .filterIcon { opacity: 1; }
+}
+.filterActions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    .filterTile {
+        flex: 0 0 auto;
+        flex-direction: row;
+        padding: 2rem 6rem;
+        margin-right: 5rem;
+        min-height: 23rem;
+        border-radius: 5rem;
+    }
+    .filterIcon { width: 12rem; height: 12rem; margin-right: 4rem; }
+    .filterName { margin-top: 0; }
+}
+.filterTile:hover {
+    background-color: #295365;
+    border-color: #62b9bc;
+    color: #ffffff;
+}
+.filterTile:disabled {
+    opacity: .43;
+    cursor: default;
+}
+.modeIcon { width: 14rem; height: 14rem; margin-right: 4rem; pointer-events: none; }
+
+.filterTile, .modeSwitcherBtn, .navTabBtn, .presetBtn, .secondaryBtn,
+.skipReviewBtn, .confirmBtn, .interfaceStyleBtn, .netSubChip,
+.modalCancelBtn, .modalDangerBtn, .colorGroupTab, .colorItemChip, .colorPresetBtn {
+    transition: background-color 120ms ease-out, color 120ms ease-out, border-color 120ms ease-out;
 }
 
 .panelHeader {
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    padding: 6rem 12rem 0 12rem;
-    background-color: rgba(16, 23, 36, 0.68);
+    padding: 9rem 12rem 0;
+    background-color: $surface-card;
+    background-image: linear-gradient(110deg, #1c3949 0%, #172d40 100%);
     border-bottom-width: 1rem;
     border-bottom-style: solid;
     border-bottom-color: $border-subtle;
@@ -271,11 +255,15 @@ $btn-lg: 34rem;
 }
 
 .panelFooter {
-    flex-shrink: 0;
+    flex-shrink: 1;
     display: flex;
     flex-direction: column;
-    padding: 6rem 12rem 7rem 12rem;
-    background-color: rgba(12, 18, 28, 0.74);
+    padding: 9rem 12rem;
+    min-height: 0;
+    max-height: 35vh;
+    overflow-y: auto;
+    background-color: #0c1926;
+    > * { flex-shrink: 0; }
     border-top-width: 1rem;
     border-top-style: solid;
     border-top-color: $border-strong;
@@ -284,7 +272,7 @@ $btn-lg: 34rem;
 .panelSection {
     display: flex;
     flex-direction: column;
-    padding: 5rem 12rem;
+    padding: 7rem 12rem;
     border-bottom-width: 1rem;
     border-bottom-style: solid;
     border-bottom-color: rgba(148, 178, 218, 0.1);
@@ -292,6 +280,7 @@ $btn-lg: 34rem;
 
 .sectionHeaderRow {
     display: flex;
+    flex-wrap: wrap;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -413,7 +402,7 @@ $btn-lg: 34rem;
     width: 7rem;
     height: 7rem;
     border-radius: 4rem;
-    background-color: #ff6b57;
+    background-color: $accent-warning;
     margin-right: 6rem;
     flex-shrink: 0;
 }
@@ -459,7 +448,7 @@ $btn-lg: 34rem;
     margin-left: 6rem;
     padding: 1.5rem 7rem;
     border-radius: $radius-sm;
-    background-color: rgba(30, 146, 224, 0.28);
+    background-color: $accent-info-bg;
     border-width: 1rem;
     border-style: solid;
     border-color: rgba(102, 206, 255, 0.72);
@@ -585,7 +574,7 @@ $btn-lg: 34rem;
     padding: 4rem 11rem;
     border-radius: $radius-sm;
     background-color: rgba(214, 54, 44, 0.94);
-    background-image: linear-gradient(180deg, rgba(236, 78, 64, 0.96), rgba(182, 36, 28, 0.96));
+    background-image: none;
     border-width: 1rem;
     border-style: solid;
     border-color: rgba(255, 168, 158, 0.88);
@@ -638,39 +627,41 @@ $btn-lg: 34rem;
 
 .primaryConfirmGroup {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    flex-wrap: wrap;
     width: 100%;
+    align-items: stretch;
+
+    .confirmBtn, .confirmBtnPreviewOnly {
+        flex: 2 1 176rem;
+        width: auto;
+        margin-top: 4rem;
+    }
 }
 
 .skipReviewBtn {
-    width: 100%;
-    box-sizing: border-box;
-    flex-shrink: 0;
-    min-height: 24rem;
-    margin-top: 4rem;
-    padding: 4rem 10rem;
-    border-radius: $radius-sm;
-    background-color: rgba(158, 72, 24, 0.88);
-    background-image: linear-gradient(90deg, rgba(196, 86, 30, 0.92), rgba(164, 52, 48, 0.92));
-    border-width: 1rem;
-    border-style: solid;
-    border-color: rgba(255, 190, 128, 0.72);
-    color: #fff4e6;
-    font-size: 10.5rem;
-    font-weight: 700;
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: center;
+    min-height: 30rem;
+    margin: 4rem 0 0 7rem;
+    padding: 4rem 9rem;
+    border-radius: $radius-md;
+    background-color: #312d2a;
+    border-width: 1rem;
+    border-style: solid;
+    border-color: #755737;
+    color: $accent-warning;
+    font-size: 11rem;
+    font-weight: 600;
     cursor: pointer;
-    white-space: nowrap;
 }
 
 .skipReviewBtn:hover {
-    background-color: rgba(192, 88, 28, 0.98);
-    background-image: linear-gradient(90deg, rgba(220, 102, 36, 0.98), rgba(190, 62, 56, 0.98));
-    border-color: #ffe3be;
-    color: #ffffff;
+    background-color: #5a3d28;
+    border-color: $accent-warning;
+    color: #ffdeb1;
 }
 
 .inlineBtnIcon {
@@ -722,7 +713,7 @@ $btn-lg: 34rem;
     padding: 5rem 12rem;
     border-radius: $radius-md;
     background-color: $accent-danger-bg;
-    background-image: linear-gradient(180deg, rgba(238, 76, 62, 0.98), rgba(176, 32, 24, 0.98));
+    background-image: none;
     border-width: 1rem;
     border-style: solid;
     border-color: $accent-danger-border;
@@ -739,8 +730,8 @@ $btn-lg: 34rem;
 }
 
 .confirmBtn:hover {
-    background-color: rgba(240, 68, 56, 1);
-    background-image: linear-gradient(180deg, rgba(250, 92, 76, 1), rgba(196, 40, 30, 1));
+    background-color: #c64851;
+    background-image: none;
     border-color: #ffe0db;
 }
 
@@ -1081,7 +1072,7 @@ $btn-lg: 34rem;
 .modalExcludeBtn {
     border-radius: $radius-sm;
     background-color: rgba(18, 128, 198, 0.96);
-    background-image: linear-gradient(180deg, rgba(32, 152, 232, 0.98), rgba(16, 112, 178, 0.98));
+    background-image: none;
     border-width: 1rem;
     border-style: solid;
     border-color: rgba(146, 224, 255, 0.96);
@@ -1103,7 +1094,7 @@ $btn-lg: 34rem;
 .modalDangerBtn {
     border-radius: $radius-sm;
     background-color: rgba(214, 42, 34, 0.96);
-    background-image: linear-gradient(180deg, rgba(242, 74, 60, 0.98), rgba(182, 28, 22, 0.98));
+    background-image: none;
     border-width: 1rem;
     border-style: solid;
     border-color: rgba(255, 172, 160, 0.92);
@@ -1442,8 +1433,8 @@ $btn-lg: 34rem;
 }
 
 .colorGroupTabActive {
-    background-color: rgba(30, 88, 140, 0.92);
-    border-color: rgba(112, 208, 255, 0.95);
+    background-color: $accent-info-bg;
+    border-color: $accent-info-border;
     color: #ffffff;
     font-weight: 700;
 }
@@ -1755,8 +1746,8 @@ $btn-lg: 34rem;
 }
 
 .modeSwitcherBtn {
-    min-height: $btn-sm;
-    padding: 2rem 8rem;
+    min-height: 26rem;
+    padding: 2rem 6rem;
     margin-right: 2rem;
     border-radius: 4rem;
     border-width: 1rem;
@@ -1782,14 +1773,14 @@ $btn-lg: 34rem;
 }
 
 .modeSwitcherBtnActive {
-    background-color: rgba(34, 118, 192, 0.92);
-    border-color: rgba(140, 216, 255, 0.9);
+    background-color: #157477;
+    border-color: #42a8a0;
     color: #ffffff;
     font-weight: 700;
 }
 
 .modeSwitcherBtnActive:hover {
-    background-color: rgba(44, 134, 214, 0.98);
+    background-color: #16837f;
     border-color: #ffffff;
 }
 
@@ -1976,10 +1967,10 @@ $btn-lg: 34rem;
 
 .presetBtnActive {
     color: #e6f7ff;
-    background-color: rgba(26, 98, 152, 0.94);
+    background-color: #1a595d;
     border-width: 1rem;
     border-style: solid;
-    border-color: rgba(114, 210, 255, 0.95);
+    border-color: $accent-info-border;
 }
 
 .presetBtnEmpty {
@@ -2116,8 +2107,8 @@ $btn-lg: 34rem;
 
 .netSubChipActive {
     color: #e6fbff;
-    background-color: rgba(22, 102, 134, 0.92);
-    border-color: rgba(96, 224, 255, 0.9);
+    background-color: #196161;
+    border-color: $accent-info-border;
 }
 
 .netSubMasterOffHint {
@@ -2218,7 +2209,7 @@ $btn-lg: 34rem;
 
 .interfaceStyleBtnActive,
 .interfaceStyleBtnActive:hover {
-    background-color: #325c7b;
+    background-color: #296367;
     color: #ffffff;
 }
 
@@ -2255,9 +2246,9 @@ $btn-lg: 34rem;
 }
 
 .navTabBtnActive {
-    color: #ffffff;
+    color: $accent-info;
     font-weight: 700;
-    background-color: rgba(30, 96, 158, 0.28);
+    background-color: #1c4350;
     border-bottom-color: $accent-info;
 }
 
