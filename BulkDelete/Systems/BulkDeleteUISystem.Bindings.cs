@@ -49,6 +49,7 @@ namespace BulkDelete
         private ValueBinding<bool> m_OptSkipReviewBinding;
         private ValueBinding<bool> m_OptPanelGlowBinding;
         private ValueBinding<bool> m_GameStyleBinding;
+        private ValueBinding<bool> m_WhiteGlassBinding;
         private ValueBinding<bool> m_OptCameraAlignBinding;
         private ValueBinding<bool> m_OptProtectOutsideBinding;
         private ValueBinding<bool> m_UndergroundBinding;
@@ -178,6 +179,7 @@ namespace BulkDelete
             AddBinding(m_OptConfirmBinding = new ValueBinding<bool>(Group, "optConfirm", true));
             AddBinding(m_OptSkipReviewBinding = new ValueBinding<bool>(Group, "optSkipReview", false));
             AddBinding(m_OptPanelGlowBinding = new ValueBinding<bool>(Group, "optPanelGlow", false));
+            AddBinding(m_WhiteGlassBinding = new ValueBinding<bool>(Group, "whiteGlass", Mod.Settings?.UseWhiteGlass ?? true));
             AddBinding(m_GameStyleBinding = new ValueBinding<bool>(Group, "gameStyle", Mod.Settings?.UseGameStyleUi ?? false));
             AddBinding(m_OptCameraAlignBinding = new ValueBinding<bool>(Group, "optCameraAlign", true));
             AddBinding(m_OptProtectOutsideBinding = new ValueBinding<bool>(Group, "optProtectOutside", true));
@@ -264,7 +266,8 @@ namespace BulkDelete
             AddBinding(new TriggerBinding<int>(Group, "clearCustomPreset", OnClearCustomPreset));
             AddBinding(new TriggerBinding(Group, "togglePickSimilar", OnTogglePickSimilar));
             AddBinding(new TriggerBinding<string, bool>(Group, "setOption", OnSetOption));
-            AddBinding(new TriggerBinding<bool>(Group, "setGameStyle", OnSetGameStyle));
+            AddBinding(new TriggerBinding<bool>(Group, "setGameStyle", enabled => SetInterfaceStyle(enabled, false)));
+            AddBinding(new TriggerBinding(Group, "setWhiteGlass", () => SetInterfaceStyle(false, true)));
             AddBinding(new TriggerBinding<bool>(Group, "setColorModalOpen", OnSetColorModalOpen));
             AddBinding(new TriggerBinding<string, string>(Group, "setColor", OnSetColor));
             AddBinding(new TriggerBinding<string, float>(Group, "setAlpha", OnSetAlpha));
@@ -425,6 +428,7 @@ namespace BulkDelete
                 m_OptSkipReviewBinding.Update(Mod.Settings.SkipBatchRevalidation);
                 m_OptPanelGlowBinding.Update(Mod.Settings.EnablePanelGlow);
                 m_GameStyleBinding.Update(Mod.Settings.UseGameStyleUi);
+                m_WhiteGlassBinding.Update(Mod.Settings.UseWhiteGlass);
                 m_OptCameraAlignBinding.Update(Mod.Settings.CameraAlignedMarquee);
                 m_OptProtectOutsideBinding.Update(Mod.Settings.ProtectOutsideConnections);
 

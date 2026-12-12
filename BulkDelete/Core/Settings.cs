@@ -340,6 +340,9 @@ namespace BulkDelete
         public bool UseGameStyleUi { get; set; }
 
         [SettingsUIHidden]
+        public bool UseWhiteGlass { get; set; } = true;
+
+        [SettingsUIHidden]
         public int BrushShape { get; set; }
 
         [SettingsUIHidden]
@@ -440,6 +443,7 @@ namespace BulkDelete
             PlaySounds = true;
             EnablePanelGlow = false;
             UseGameStyleUi = false;
+            UseWhiteGlass = true;
             SelectionMode = (int)MarqueeSelectionMode.Rectangle;
             BrushShape = (int)BrushKind.Circle;
             BrushSize = BrushSettings.DefaultSize;

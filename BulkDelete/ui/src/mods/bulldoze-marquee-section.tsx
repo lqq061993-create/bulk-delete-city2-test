@@ -23,6 +23,7 @@ import {
     countResidential$,
     countTrees$,
     gameStyle$,
+    whiteGlass$,
     importantModalOpen$,
     roadFacilitiesBusy$,
     roadFacilityMode$,
@@ -134,7 +135,9 @@ export function BulldozeMarqueeSection({ gameStyle }: { gameStyle: boolean }): J
     const [netSubOpen, setNetSubOpen] = React.useState(false);
     const [modeInfoOpen, setModeInfoOpen] = React.useState(false);
     const [activeTab, setActiveTab] = React.useState<PanelTabId>("targets");
-    const portalStyle = gameStyle ? styles.gameStyle : undefined;
+    const whiteGlass = useValue(whiteGlass$) && !gameStyle;
+    const prism = !whiteGlass && !gameStyle;
+    const portalStyle = gameStyle ? styles.gameStyle : whiteGlass ? styles.whiteGlass : undefined;
 
     const handleCategoryClick = (key: string, enabled: boolean, e?: any) => {
         if (editingRoadFacilities) return;
@@ -331,6 +334,7 @@ export function BulldozeMarqueeSection({ gameStyle }: { gameStyle: boolean }): J
                                 disabled={editingRoadFacilities}
                                 src={spec.icon}
                                 captionIcon={gameStyle ? undefined : marks[spec.key]}
+                                zoneTint={spec.colorHex}
                                 tooltipTitle={t(spec.labelId, spec.fallback)}
                                 tooltipDesc={`${t(spec.descId, spec.descFallback)} (${t("BulkDelete.SoloCategoryHint", "Alt+Click: Solo this category")})`}
                                 onSelect={(e?: any) => handleCategoryClick(spec.key, spec.enabled, e)}
@@ -552,12 +556,12 @@ export function BulldozeMarqueeSection({ gameStyle }: { gameStyle: boolean }): J
                             tooltipDesc={t("BulkDelete.DescProtectOutside", "Automatically protect map-edge highway, rail, water, and power outside connections.")}
                             onSelect={() => setOption("protectOutside", !state.options.protectOutside)}
                         />
-                        {!gameStyle && (
+                        {prism && (
                             <ModeToolButton
                                 selected={state.options.panelGlow}
                                 src={GLOW_ICON}
                                 tooltipTitle={t("BulkDelete.OptionPanelGlow", "Edge light")}
-                                tooltipDesc={t("BulkDelete.DescPanelGlow", "Highlight the panel edge in the classic style.")}
+                                tooltipDesc={t("BulkDelete.DescPanelGlow", "Highlight the panel edge in the Prism style.")}
                                 onSelect={() => setOption("panelGlow", !state.options.panelGlow)}
                             />
                         )}
@@ -581,7 +585,8 @@ export function BulldozeMarqueeSection({ gameStyle }: { gameStyle: boolean }): J
 
     return (
         <React.Fragment>
-            <div className={!gameStyle && state.options.panelGlow ? styles.marqueePanelGlow : styles.marqueePanel}>
+            <div className={prism && state.options.panelGlow ? styles.marqueePanelGlow : styles.marqueePanel}>
+                {prism && <div className={styles.prismEdge} aria-hidden="true"><span className={styles.lightRay} /></div>}
                 <MarqueeHeader
                     active={state.active}
                     selectionMode={state.selectionMode}
@@ -636,6 +641,7 @@ export function extendMouseToolOptions(Component: React.ComponentType<any>): (pr
         const canUse = useValue(canUse$);
         const active = useValue(active$);
         const gameStyle = useValue(gameStyle$);
+        const whiteGlass = useValue(whiteGlass$);
         const activeTool = useValue(tool.activeTool$);
         const id = activeTool ? activeTool.id : "";
         const isBulkToolContext = canUse && (active || id === tool.BULLDOZE_TOOL || id === "Marquee Delete");
@@ -646,7 +652,7 @@ export function extendMouseToolOptions(Component: React.ComponentType<any>): (pr
 
         return (
             <div
-                className={`${styles.toolOptionsStack}${gameStyle ? ` ${styles.gameStyle}` : ""}`}
+                className={`${styles.toolOptionsStack}${gameStyle ? ` ${styles.gameStyle}` : whiteGlass ? ` ${styles.whiteGlass}` : ""}`}
             >
                 <div
                     className={styles.originalToolOptions}

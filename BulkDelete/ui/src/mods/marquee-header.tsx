@@ -12,6 +12,8 @@ import {
     setBrushShape,
     setColorModalOpen,
     setGameStyle,
+    setWhiteGlass,
+    whiteGlass$,
     setSelectionMode,
     switchFromBulldoze,
     undoBusy$,
@@ -54,8 +56,9 @@ const brushShapes = [
 ];
 
 const interfaceStyles = [
-    { value: false, id: "BulkDelete.InterfaceStyleClassic", label: "Classic" },
-    { value: true, id: "BulkDelete.InterfaceStyleGame", label: "Game style" },
+    { value: "white", id: "BulkDelete.InterfaceStyleWhite", label: "Frost" },
+    { value: "prism", id: "BulkDelete.InterfaceStyleClassic", label: "Prism" },
+    { value: "game", id: "BulkDelete.InterfaceStyleGame", label: "Game style" },
 ];
 
 function BrushControls({ t, colorModalOpen }: Pick<MarqueeHeaderProps, "t" | "colorModalOpen">): JSX.Element {
@@ -123,6 +126,8 @@ export function MarqueeHeader(props: MarqueeHeaderProps): JSX.Element {
 
     const focusDisabledKey = vanillaRefs.FOCUS_DISABLED;
 
+    const whiteGlass = useValue(whiteGlass$);
+    const theme = gameStyle ? "game" : whiteGlass ? "white" : "prism";
     const selectionModes: { mode: number; labelId: string; fallback: string; descId: string; descFallback: string }[] = [
         {
             mode: 0,
@@ -190,7 +195,8 @@ export function MarqueeHeader(props: MarqueeHeaderProps): JSX.Element {
                                         }
                                         onSelect={() => setSelectionMode(item.mode)}
                                     >
-                                        {!gameStyle && <img src={modeIcons[item.mode]} className={styles.modeIcon} alt="" />}
+                                        {theme === "prism" && <span className={styles.modeRay} aria-hidden="true" />}
+                                        {theme === "prism" && <img src={modeIcons[item.mode]} className={styles.modeIcon} alt="" />}
                                         {t(item.labelId, item.fallback)}
                                     </Button>
                                 </Tooltip>
@@ -256,7 +262,7 @@ export function MarqueeHeader(props: MarqueeHeaderProps): JSX.Element {
 
                 <div className={styles.interfaceStylePicker} role="group" aria-label={t("BulkDelete.InterfaceStyle", "Interface style")}>
                     {interfaceStyles.map((item) => {
-                        const selected = gameStyle === item.value;
+                        const selected = theme === item.value;
                         return (
                             <Button
                                 key={item.id}
@@ -265,7 +271,7 @@ export function MarqueeHeader(props: MarqueeHeaderProps): JSX.Element {
                                 selected={selected}
                                 aria-pressed={selected}
                                 className={`${styles.interfaceStyleBtn} ${selected ? styles.interfaceStyleBtnActive : ""}`}
-                                onSelect={() => setGameStyle(item.value)}
+                                onSelect={() => item.value === "white" ? setWhiteGlass() : setGameStyle(item.value === "game")}
                             >
                                 {t(item.id, item.label)}
                             </Button>

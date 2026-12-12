@@ -125,14 +125,17 @@ namespace BulkDelete
             SyncBindings();
         }
 
-        private void OnSetGameStyle(bool enabled)
+        private void SetInterfaceStyle(bool gameStyle, bool whiteGlass)
         {
             Settings settings = Mod.Settings;
-            if (!CanUseTool() || settings == null || settings.UseGameStyleUi == enabled) return;
+            if (!CanUseTool() || settings == null ||
+                (settings.UseGameStyleUi == gameStyle && settings.UseWhiteGlass == whiteGlass)) return;
 
-            settings.UseGameStyleUi = enabled;
+            settings.UseGameStyleUi = gameStyle;
+            settings.UseWhiteGlass = whiteGlass;
             settings.ApplyAndSave();
-            m_GameStyleBinding.Update(enabled);
+            m_GameStyleBinding.Update(gameStyle);
+            m_WhiteGlassBinding.Update(whiteGlass);
         }
 
         private void OnSetOption(string key, bool value)

@@ -10,6 +10,7 @@ $accent: #a1ddf1;
 .gameStyle {
     .marqueePanel {
         background-color: $slate;
+        background-image: none;
         border-top-color: $edge;
         border-radius: 0 0 5rem 5rem;
         box-shadow: 0 4rem 12rem rgba(9, 18, 25, 0.4);
@@ -18,6 +19,8 @@ $accent: #a1ddf1;
     .panelHeader,
     .panelFooter {
         background-color: $bar;
+        background-image: none;
+        box-shadow: none;
         border-color: $edge;
     }
 
@@ -77,6 +80,13 @@ $accent: #a1ddf1;
     .secondaryBtn:hover {
         background-color: $hover;
         color: #ffffff;
+    }
+
+    .modeSwitcherBtnActive, .navTabBtnActive, .secondaryBtn,
+    .netSubToggleBtn, .presetBtn, .netSubChip, .pickSimilarBtn,
+    .modeInfoToggleBtn, .interfaceStyleBtnActive, .modalCard {
+        background-image: none;
+        box-shadow: none;
     }
 
     .modeSwitcherBtnActive,

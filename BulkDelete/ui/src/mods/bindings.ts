@@ -103,6 +103,10 @@ export const polygonVertexLimit$ = bindValue<number>(GROUP, "polygonVertexLimit"
 export const optConfirm$ = bindValue<boolean>(GROUP, "optConfirm", true);
 export const optSkipReview$ = bindValue<boolean>(GROUP, "optSkipReview", false);
 export const optPanelGlow$ = bindValue<boolean>(GROUP, "optPanelGlow", false);
+export const whiteGlass$ = bindValue<boolean>(GROUP, "whiteGlass", true);
+export function setWhiteGlass(): void {
+    trigger(GROUP, "setWhiteGlass");
+}
 export const gameStyle$ = bindValue<boolean>(GROUP, "gameStyle", false);
 export const optCameraAlign$ = bindValue<boolean>(GROUP, "optCameraAlign", true);
 export const optProtectOutside$ = bindValue<boolean>(GROUP, "optProtectOutside", true);

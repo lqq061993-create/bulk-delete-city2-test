@@ -247,8 +247,8 @@ test("demolition preparation blocks repeat confirmation and leaves Escape to the
 
 test("the toolbar can switch styles in either direction without changing the selection mode", () => {
     for (const gameStyle of [false, true]) {
-        const ui = fixture({}, "header", { gameStyle, selectionMode: 3, activeTab: "targets" });
-        const classic = ui.button("Classic");
+        const ui = fixture({ whiteGlass: false }, "header", { gameStyle, selectionMode: 3, activeTab: "targets" });
+        const classic = ui.button("Prism");
         const nativeStyle = ui.button("Game style");
         assert.equal(classic?.["aria-pressed"], !gameStyle);
         assert.equal(nativeStyle?.["aria-pressed"], gameStyle);
@@ -256,6 +256,20 @@ test("the toolbar can switch styles in either direction without changing the sel
         (gameStyle ? classic : nativeStyle).onSelect();
         assert.deepEqual(ui.calls, [["setGameStyle", !gameStyle]]);
     }
+});
+
+test("white glass is the default, and all three themes remain selectable", () => {
+    const ui = fixture({}, "header", { gameStyle: false, selectionMode: 2 });
+    assert.equal(ui.button("Frost")?.["aria-pressed"], true);
+    assert.equal(ui.button("Prism")?.["aria-pressed"], false);
+    assert.equal(ui.button("Stroke")?.selected, true);
+    ui.button("Prism").onSelect();
+    assert.deepEqual(ui.calls, [["setGameStyle", false]]);
+    const game = fixture({ whiteGlass: true }, "header", { gameStyle: true });
+    assert.equal(game.button("Game style")?.["aria-pressed"], true);
+    assert.equal(game.button("Frost")?.["aria-pressed"], false);
+    game.button("Frost").onSelect();
+    assert.deepEqual(game.calls, [["setWhiteGlass"]]);
 });
 
 test("labeled filter buttons preserve Alt-click and block input when disabled", () => {

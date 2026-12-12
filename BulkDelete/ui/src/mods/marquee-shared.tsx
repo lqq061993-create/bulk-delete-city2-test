@@ -120,6 +120,7 @@ export function ModeToolButton(props: {
     tooltipTitle: string;
     tooltipDesc: string;
     captionIcon?: string;
+    zoneTint?: string;
     onSelect: (e?: any) => void;
     children?: React.ReactNode;
 }): JSX.Element {
@@ -143,6 +144,11 @@ export function ModeToolButton(props: {
                 <Button variant="flat" disabled={props.disabled} selected={props.selected}
                     focusKey={focusDisabledKey} onSelect={handleSelect}
                     className={`${styles.filterTile} ${props.selected ? styles.filterTileOn : ""}`}>
+                    {props.selected && props.zoneTint && (
+                        <span className={styles.zoneTint} aria-hidden="true"
+                            style={{ backgroundImage: `linear-gradient(154deg, ${props.zoneTint} 0%, rgba(29, 55, 135, 0) 79%)` }} />
+                    )}
+                    <span className={styles.tileReflection} aria-hidden="true"><span className={styles.lightRay} /></span>
                     <img src={props.captionIcon} className={styles.filterIcon} alt="" />
                     <span className={styles.filterName}>{props.tooltipTitle}</span>
                     {props.children}

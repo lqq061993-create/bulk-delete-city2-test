@@ -1,30 +1,32 @@
 @use "game-panel";
+@use "crystal";
+@use "frost";
 
 // Cohtml-safe design tokens (no CSS `gap`, explicit border longhand properties only)
-$surface-base: rgba(15, 30, 44, .98);
-$surface-card: #192d3e;
-$surface-elevated: #243c50;
-$surface-inset: #102130;
-$border-subtle: rgba(157, 202, 224, .19);
-$border-strong: rgba(157, 202, 224, .36);
-$text-primary: #f0f8ff;
-$text-secondary: #c0d6e6;
-$text-muted: #9bb5c9;
-$accent-info: #77e6d3;
-$accent-info-bg: #183943;
-$accent-info-border: #387876;
-$accent-success: #77e6d3;
-$accent-success-bg: #174146;
-$accent-success-border: #459a96;
-$accent-warning: #ffcd85;
-$accent-warning-bg: #41352a;
-$accent-warning-border: #aa7845;
-$accent-danger: #ffaca6;
-$accent-danger-bg: #b03d46;
-$accent-danger-border: #d36269;
-$radius-sm: 5rem;
-$radius-md: 7rem;
-$radius-lg: 11rem;
+$surface-base: rgba(24, 37, 106, .93);
+$surface-card: rgba(63, 84, 172, .64);
+$surface-elevated: #4865c4;
+$surface-inset: rgba(20, 31, 93, .66);
+$border-subtle: rgba(165, 207, 255, .27);
+$border-strong: rgba(178, 218, 255, .55);
+$text-primary: #ffffff;
+$text-secondary: #ecf6ff;
+$text-muted: #cddfff;
+$accent-info: #8bfffc;
+$accent-info-bg: rgba(26, 112, 185, .67);
+$accent-info-border: #67dfea;
+$accent-success: #89ffed;
+$accent-success-bg: #146497;
+$accent-success-border: #5be5e2;
+$accent-warning: #ffe592;
+$accent-warning-bg: #583558;
+$accent-warning-border: #ffb159;
+$accent-danger: #ffb6bf;
+$accent-danger-bg: #ce254f;
+$accent-danger-border: #ff9ba8;
+$radius-sm: 6rem;
+$radius-md: 8rem;
+$radius-lg: 12rem;
 
 $btn-sm: 24rem;
 $btn-md: 28rem;
@@ -68,11 +70,13 @@ $btn-lg: 34rem;
     height: 13rem;
     padding: 0 3rem;
     border-radius: 6rem;
-    background-color: #84e1d0;
+    background-color: #81fff6;
+    background-image: linear-gradient(150deg, #f2ffff 0%, #60fff1 62%, #7dd8ff 100%);
+    box-shadow: 0 1rem 4rem rgba(10, 42, 121, .56);
     border-width: 1rem;
     border-style: solid;
-    border-color: #162f40;
-    color: #112538;
+    border-color: #283c9c;
+    color: #151d6c;
     font-size: 9rem;
     font-weight: 700;
     line-height: 1;
@@ -106,17 +110,34 @@ $btn-lg: 34rem;
     min-height: 0;
     flex: 0 1 auto;
     overflow: hidden;
-    background-color: $surface-base;
-    border-width: 1rem;
-    border-style: solid;
-    border-color: $border-strong;
-    border-radius: $radius-lg;
-    box-shadow: 0 8rem 24rem rgba(3, 12, 23, .46);
+    @include crystal.pane;
 }
 
 .marqueePanelGlow {
     border-color: $accent-info;
-    box-shadow: 0 0 14rem rgba(78, 215, 200, .32), 0 6rem 18rem rgba(3, 12, 23, .48);
+    box-shadow: 0 0 17rem rgba(73, 246, 255, .53), 0 5rem 26rem rgba(168, 82, 255, .46),
+        inset 0 0 14rem rgba(83, 218, 255, .26);
+}
+
+.prismEdge { @include crystal.rail; }
+.lightRay, .modeRay { @include crystal.shine; }
+.marqueePanel:hover .prismEdge .lightRay,
+.marqueePanelGlow:hover .prismEdge .lightRay,
+.filterTile:hover .lightRay, .modeSwitcherBtn:hover .modeRay {
+    @include crystal.sweep;
+}
+.zoneTint, .tileReflection {
+    position: absolute;
+    top: 0; bottom: 0; left: 0; right: 0;
+    border-radius: 7rem;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: .78;
+}
+.tileReflection {
+    opacity: .62;
+    background-image: linear-gradient(155deg, rgba(235, 255, 255, .38) 0%,
+        rgba(180, 239, 255, .12) 41%, rgba(244, 241, 255, 0) 42%);
 }
 
 .filterTile {
@@ -129,7 +150,7 @@ $btn-lg: 34rem;
     align-items: center;
     justify-content: center;
     padding: 4rem 2rem 6rem;
-    background-color: $surface-card;
+    background-color: rgba(30, 38, 101, .60);
     background-image: none;
     border-width: 1rem;
     border-style: solid;
@@ -139,12 +160,14 @@ $btn-lg: 34rem;
     cursor: pointer;
 }
 .filterIcon {
+    position: relative;
     width: 19rem;
     height: 19rem;
-    opacity: .65;
+    opacity: .78;
     pointer-events: none;
 }
 .filterName {
+    position: relative;
     margin-top: 2rem;
     max-width: 100%;
     white-space: nowrap;
@@ -156,9 +179,9 @@ $btn-lg: 34rem;
     pointer-events: none;
 }
 .filterTileOn {
-    background-color: $accent-info-bg;
-    border-color: $accent-info-border;
-    color: #c2f3ed;
+    @include crystal.lit;
+    background-color: #13539e;
+    background-image: linear-gradient(145deg, rgba(29, 246, 231, .65) 0%, rgba(34, 125, 246, .24) 49%, rgba(99, 65, 253, .68) 100%);
     .filterIcon { opacity: 1; }
 }
 .filterActions {
@@ -177,10 +200,11 @@ $btn-lg: 34rem;
     .filterName { margin-top: 0; }
 }
 .filterTile:hover {
-    background-color: #295365;
-    border-color: #62b9bc;
+    background-color: #397ae2;
+    border-color: #abfdff;
     color: #ffffff;
 }
+.filterTile:disabled .lightRay { display: none; }
 .filterTile:disabled {
     opacity: .43;
     cursor: default;
@@ -198,8 +222,7 @@ $btn-lg: 34rem;
     display: flex;
     flex-direction: column;
     padding: 9rem 12rem 0;
-    background-color: $surface-card;
-    background-image: linear-gradient(110deg, #1c3949 0%, #172d40 100%);
+    @include crystal.crown;
     border-bottom-width: 1rem;
     border-bottom-style: solid;
     border-bottom-color: $border-subtle;
@@ -262,7 +285,8 @@ $btn-lg: 34rem;
     min-height: 0;
     max-height: 35vh;
     overflow-y: auto;
-    background-color: #0c1926;
+    background-color: rgba(22, 29, 99, .55);
+    background-image: linear-gradient(116deg, rgba(64, 155, 255, .21), rgba(135, 68, 244, .19));
     > * { flex-shrink: 0; }
     border-top-width: 1rem;
     border-top-style: solid;
@@ -648,10 +672,10 @@ $btn-lg: 34rem;
     margin: 4rem 0 0 7rem;
     padding: 4rem 9rem;
     border-radius: $radius-md;
-    background-color: #312d2a;
+    background-color: #61314a;
     border-width: 1rem;
     border-style: solid;
-    border-color: #755737;
+    border-color: #ffb260;
     color: $accent-warning;
     font-size: 11rem;
     font-weight: 600;
@@ -659,7 +683,7 @@ $btn-lg: 34rem;
 }
 
 .skipReviewBtn:hover {
-    background-color: #5a3d28;
+    background-color: #924060;
     border-color: $accent-warning;
     color: #ffdeb1;
 }
@@ -713,7 +737,9 @@ $btn-lg: 34rem;
     padding: 5rem 12rem;
     border-radius: $radius-md;
     background-color: $accent-danger-bg;
-    background-image: none;
+    background-image: linear-gradient(115deg, rgba(255, 130, 68, .82) 0%,
+        rgba(255, 57, 71, .21) 32%, rgba(222, 16, 100, .55) 76%, rgba(255, 130, 178, .68) 100%);
+    box-shadow: inset 0 2rem 3rem rgba(255, 242, 220, .43), 0 2rem 9rem rgba(255, 29, 90, .26);
     border-width: 1rem;
     border-style: solid;
     border-color: $accent-danger-border;
@@ -730,13 +756,13 @@ $btn-lg: 34rem;
 }
 
 .confirmBtn:hover {
-    background-color: #c64851;
-    background-image: none;
+    background-color: #eb3356;
     border-color: #ffe0db;
 }
 
 .confirmBtnPreviewOnly {
-    background-color: rgba(55, 60, 70, 0.92);
+    box-shadow: none;
+    background-color: #39395e;
     background-image: none;
     border-width: 1rem;
     border-style: solid;
@@ -846,6 +872,7 @@ $btn-lg: 34rem;
 }
 
 .modalCard {
+    @include crystal.pane;
     position: relative;
     z-index: 10000;
     box-sizing: border-box;
@@ -1149,6 +1176,7 @@ $btn-lg: 34rem;
 }
 
 .colorDockedCard {
+    @include crystal.pane;
     position: fixed;
     right: 18rem;
     top: 48rem;
@@ -1325,7 +1353,7 @@ $btn-lg: 34rem;
     margin-bottom: 5rem;
     padding: 6rem 8rem;
     border-radius: $radius-sm;
-    background-color: rgba(34, 45, 62, 0.88);
+    background-color: $surface-card;
     border-width: 1rem;
     border-style: solid;
     border-color: $border-subtle;
@@ -1337,12 +1365,12 @@ $btn-lg: 34rem;
 }
 
 .colorPresetBtn:hover {
-    background-color: rgba(48, 66, 92, 0.96);
+    background-color: $surface-elevated;
     border-color: rgba(145, 210, 255, 0.65);
 }
 
 .colorPresetBtnActive {
-    background-color: rgba(24, 72, 114, 0.94);
+    background-color: #3353b9;
     border-width: 1.5rem;
     border-color: rgba(112, 212, 255, 0.96);
 }
@@ -1416,7 +1444,7 @@ $btn-lg: 34rem;
     margin-right: 4rem;
     margin-bottom: 3rem;
     border-radius: $radius-sm;
-    background-color: rgba(16, 22, 32, 0.72);
+    background-color: $surface-inset;
     border-width: 1rem;
     border-style: solid;
     border-color: $border-subtle;
@@ -1453,7 +1481,7 @@ $btn-lg: 34rem;
     margin-right: 4rem;
     margin-bottom: 4rem;
     border-radius: $radius-sm;
-    background-color: rgba(16, 22, 32, 0.86);
+    background-color: $surface-inset;
     border-width: 1rem;
     border-style: solid;
     border-color: $border-subtle;
@@ -1462,12 +1490,12 @@ $btn-lg: 34rem;
 
 .colorItemChip:hover {
     border-color: rgba(162, 220, 255, 0.65);
-    background-color: rgba(34, 48, 68, 0.92);
+    background-color: $surface-elevated;
 }
 
 .colorItemChipSelected {
     border-color: rgba(112, 208, 255, 0.98);
-    background-color: rgba(30, 68, 102, 0.94);
+    background-color: #3265bd;
 }
 
 .colorItemSwatch {
@@ -1746,6 +1774,8 @@ $btn-lg: 34rem;
 }
 
 .modeSwitcherBtn {
+    position: relative;
+    overflow: hidden;
     min-height: 26rem;
     padding: 2rem 6rem;
     margin-right: 2rem;
@@ -1773,14 +1803,12 @@ $btn-lg: 34rem;
 }
 
 .modeSwitcherBtnActive {
-    background-color: #157477;
-    border-color: #42a8a0;
-    color: #ffffff;
+    @include crystal.lit;
     font-weight: 700;
 }
 
 .modeSwitcherBtnActive:hover {
-    background-color: #16837f;
+    background-color: #5184ff;
     border-color: #ffffff;
 }
 
@@ -1967,7 +1995,7 @@ $btn-lg: 34rem;
 
 .presetBtnActive {
     color: #e6f7ff;
-    background-color: #1a595d;
+    background-color: #3e60c5;
     border-width: 1rem;
     border-style: solid;
     border-color: $accent-info-border;
@@ -2107,7 +2135,7 @@ $btn-lg: 34rem;
 
 .netSubChipActive {
     color: #e6fbff;
-    background-color: #196161;
+    background-color: #255fbe;
     border-color: $accent-info-border;
 }
 
@@ -2128,7 +2156,7 @@ $btn-lg: 34rem;
     font-size: 10.5rem;
     font-weight: 700;
     color: #dff4ff;
-    background-color: rgba(24, 68, 108, 0.9);
+    background-color: #245dbb;
     border-width: 1rem;
     border-style: solid;
     border-color: rgba(108, 198, 255, 0.65);
@@ -2209,8 +2237,16 @@ $btn-lg: 34rem;
 
 .interfaceStyleBtnActive,
 .interfaceStyleBtnActive:hover {
-    background-color: #296367;
+    background-color: #4c64db;
     color: #ffffff;
+}
+
+.marqueePanel .headerTopRow .toolBtnRelative,
+.marqueePanelGlow .headerTopRow .toolBtnRelative { @include crystal.lit; }
+
+.secondaryBtn, .presetBtn, .netSubChip, .netSubToggleBtn, .pickSimilarBtn,
+.modeInfoToggleBtn, .interfaceStyleBtnActive {
+    @include crystal.facet;
 }
 
 .navTabBtn {
@@ -2248,7 +2284,9 @@ $btn-lg: 34rem;
 .navTabBtnActive {
     color: $accent-info;
     font-weight: 700;
-    background-color: #1c4350;
+    background-color: rgba(17, 56, 153, .46);
+    background-image: linear-gradient(180deg, rgba(53, 205, 254, .08), rgba(46, 249, 244, .35));
+    box-shadow: inset 0 -2rem 5rem rgba(40, 227, 255, .33);
     border-bottom-color: $accent-info;
 }
 
@@ -2410,4 +2448,75 @@ $btn-lg: 34rem;
     border-radius: $radius-sm;
     font-size: 9.5rem;
     font-weight: 600;
+}
+
+.whiteGlass {
+    .marqueePanel, .modalCard, &.colorDockedCard { @include frost.pane; }
+    .modalCard, &.colorDockedCard { background-color: rgba(248,251,255,.97); }
+    .colorEditorHexCode { background-color: #e4edf6; }
+    .panelHeader, .panelFooter {
+        @include frost.plain; background-color: rgba(255,255,255,.38);
+        border-color: frost.$hairline;
+    }
+    .panelSection { border-color: frost.$hairline; }
+    .filterIcon, .tileReflection, .zoneTint, .modeInfoToggleBtn .inlineBtnIcon,
+    .skipReviewBtn .inlineBtnIcon, .netSubToggleBtn .inlineBtnIconSm { display: none; }
+    .filterTile {
+        @include frost.neutral;
+        min-height: 31rem; padding: 4rem 2rem;
+        &:hover { border-color: frost.$blue; background-color: #f5fbff; color: frost.$blue; }
+    }
+    .filterName { margin-top: 0; font-size: 11rem; }
+    .filterTileOn { @include frost.selected; border-color: rgba(30, 115, 212, .30); }
+    .filterActions .filterTile { min-height: 22rem; padding: 2rem 6rem; }
+    .zoneColorBar { left: 24%; right: 24%; height: 2rem; bottom: 2rem; }
+    .countBadge {
+        @include frost.plain; background-color: frost.$blue; color: #fff; border-color: #fff;
+    }
+    .marqueePanel .headerTopRow .toolBtnRelative { @include frost.primary; }
+    .toolBtnUnselected { opacity: .88; }
+    .sectionTitle, .summaryMainText, .modalTitle, .modalItemName, .colorTitle, .colorSectionTitle,
+    .colorEditorItemName, .colorSliderLabel, .colorPreviewLabel, .impactReportHeader,
+    .colorPresetName, .colorItemName, .roadFacilityLabel { color: frost.$ink; }
+    .compactHint, .brushSizeValue, .colorSubHeading, .colorFooterHint, .colorSliderValue,
+    .colorEditorHexCode, .modeInfoDesc, .modeInfoHotkeys, .modalSubtitle, .modalMoreRow,
+    .colorSubtitle, .netSubMasterOffHint, .breakdownTagCount, .impactReportItemCount { color: frost.$slate; }
+    .modeSwitcherGroup, .interfaceStylePicker, .netSubPanel, .impactReportCard, .modeInfoPanel,
+    .colorSection, .colorPreviewBar, .colorEditorBox, .modalListBox { @include frost.neutral; }
+    .modeSwitcherBtn, .interfaceStyleBtn, .navTabBtn {
+        @include frost.plain;
+        color: frost.$slate;
+        &:hover { color: frost.$blue; background-color: frost.$wash; }
+    }
+    .navTabBtnActive { background-color: transparent; color: frost.$blue; border-bottom-color: frost.$blue; }
+    .modeSwitcherBtnActive, .interfaceStyleBtnActive, .colorCloseBtn { @include frost.primary; }
+    .secondaryBtn, .presetBtn, .netSubChip, .netSubToggleBtn, .pickSimilarBtn, .modeInfoToggleBtn,
+    .modalCancelBtn, .keepBuildingsBtn, .colorGroupTab, .colorItemChip, .colorPresetBtn,
+    .colorStepBtn, .colorCloseIconBtn, .customSlotActionBtn, .customSlotClearBtn {
+        @include frost.neutral;
+        &:hover { @include frost.selected; }
+    }
+    .netSubChipActive, .presetBtnActive, .modeInfoToggleBtnActive, .netSubToggleFiltered,
+    .colorGroupTabActive, .colorItemChipSelected, .colorPresetBtnActive, .pickSimilarBtnArmed,
+    .layerBadge, .layerBadgeUnderground, .infoHintBanner, .pickSimilarBanner, .dimensionPill,
+    .calculatingBadge, .modeInfoHotkeyTag, .polygonVertexPill, .polygonSnapBanner, .freehandBadge,
+    .colorPresetActiveBadge, .modalStatPill, .modalItemKind { @include frost.selected; }
+    .statusDot, .statusDotUnderground { background-color: frost.$blue; }
+    .statusDotPending { background-color: #d57a00; }
+    .breakdownTag, .cascadePill, .impactReportItem, .freehandDrawBar, .polygonDraftRow { @include frost.neutral; }
+    .modalListItemAlt { background-color: rgba(174, 205, 234, .24); }
+    .modalStatPillService, .modalItemKindService, .modalWarnBadge, .colorZeroBadge,
+    .importantWarnBanner, .interruptedCard, .warnPill, .statusAmberBadge,
+    .shapeInvalidBanner, .vertexCapBanner, .polygonVertexPillCap, .confirmBtnPreviewOnly {
+        @include frost.warning;
+    }
+    .modalStatPillUnique, .modalItemKindUnique { color: #643395; }
+    .modalStatPillSignature, .modalItemKindSignature { color: #075085; }
+    .interruptedSummaryText, .interruptedUnits { color: #854216; }
+    .confirmBtn, .modalDangerBtn, .continueDeleteBtn {
+        @include frost.plain;
+        background-color: #c6314b; border-color: #c6314b; color: #fff;
+        &:hover { background-color: #ad233c; border-color: #ad233c; }
+    }
+    .skipReviewBtn { @include frost.warning; &:hover { background-color: #ffe1a3; } }
 }

@@ -54,7 +54,7 @@ namespace BulkDelete
                 { m_Settings.GetOptionDescLocaleID(nameof(Settings.PlaySounds)), "框选确认与批量删除时播放游戏原版拆除音效。" },
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(Settings.EnablePanelGlow)), "面板边缘高光" },
-                { m_Settings.GetOptionDescLocaleID(nameof(Settings.EnablePanelGlow)), "在经典风格下点亮工具面板的边缘，默认关闭。" },
+                { m_Settings.GetOptionDescLocaleID(nameof(Settings.EnablePanelGlow)), "在琉璃风格下点亮工具面板的边缘，默认关闭。" },
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(Settings.OverlayDetail)), "覆盖层精细度" },
                 { m_Settings.GetOptionDescLocaleID(nameof(Settings.OverlayDetail)), "设置覆盖层渲染精细度：轻量（仅画选区外框与数字，零内部图元）、标准（建筑紧凑色块·预算 800，推荐默认）、全细节（完整效果·自定义预算）。" },
@@ -275,7 +275,7 @@ namespace BulkDelete
                 { "BulkDelete.OptionSkipReview", "免复核" },
                 { "BulkDelete.DescSkipReview", "开启后，大批量分批拆除过程中跳过中途变化复核暂停，直接删完（地图边界、行政区与外部连接仍受保护）。" },
                 { "BulkDelete.OptionPanelGlow", "边缘高光" },
-                { "BulkDelete.DescPanelGlow", "在经典风格下点亮工具面板的边缘，默认关闭。" },
+                { "BulkDelete.DescPanelGlow", "在琉璃风格下点亮工具面板的边缘，默认关闭。" },
                 { "BulkDelete.OptionCameraAlign", "随视角" },
                 { "BulkDelete.OptionProtectOutside", "护边界" },
                 { "BulkDelete.SelectedLabel", "已框选" },
@@ -538,7 +538,8 @@ namespace BulkDelete
                 { "BulkDelete.TabTargets", "目标" },
                 { "BulkDelete.TabOptions", "选项" },
                 { "BulkDelete.InterfaceStyle", "界面风格" },
-                { "BulkDelete.InterfaceStyleClassic", "经典" },
+                { "BulkDelete.InterfaceStyleWhite", "白玻璃" },
+                { "BulkDelete.InterfaceStyleClassic", "琉璃" },
                 { "BulkDelete.InterfaceStyleGame", "原版风" },
 
             };
